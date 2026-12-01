@@ -186,7 +186,6 @@ fn build_morphe_patch_command(
     }
     cmd.arg(&args.input_apk);
 
-    // Never let the signing password reach the console or any log file.
     ui::mask(&ks.password);
     if let Some((_, _, pass)) = &args.keystore {
         ui::mask(pass);
@@ -573,11 +572,11 @@ pub async fn patch_with_arch(
         tracing::warn!("{id}: generated new keystore at {} (first run)", ks.file);
     }
 
-    let repo = cfg
-        .patch_sources
-        .get(&app.patch_source)
+    let source_entry = cfg.patch_sources.get(&app.patch_source);
+    let repo = source_entry
         .map(|p| p.repo.clone())
         .unwrap_or_else(|| app.patch_source.clone());
+    let source_branch = source_entry.and_then(|p| p.branch.as_deref());
 
     let apk_path_owned = apk_path.to_string();
     let apk_version = tokio::task::spawn_blocking(move || {
@@ -620,9 +619,10 @@ pub async fn patch_with_arch(
         );
     }
 
-    let args = cli::build_args(
+    let args = cli::build_args_with_branch(
         &cfg.build.tools_dir,
         &repo,
+        source_branch,
         app,
         apk_path,
         &staging_apk,

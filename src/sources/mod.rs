@@ -131,6 +131,9 @@ pub struct Resolved {
     pub version_found: Option<String>,
     pub arch: String,
     pub trace: Vec<String>,
+    pub upstream_repo: Option<String>,
+    pub upstream_tag: Option<String>,
+    pub asset_name: Option<String>,
 }
 
 impl Resolved {
@@ -145,6 +148,9 @@ impl Resolved {
             version_found: version_found.into(),
             arch: arch.into(),
             trace: Vec::new(),
+            upstream_repo: None,
+            upstream_tag: None,
+            asset_name: None,
         }
     }
 }
@@ -260,7 +266,6 @@ pub fn source_order<'a>(
     ordered
 }
 
-/// Constructs the default set of all available APK sources.
 pub fn default_registry() -> Vec<Box<dyn ApkSource>> {
     vec![
         Box::new(apkeep::ApkeepSource),

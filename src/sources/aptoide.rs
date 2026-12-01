@@ -62,6 +62,56 @@ impl ApkSource for AptoideSource {
 
 const APTOIDE_API_BASE: &str = "https://ws75.aptoide.com/api/7/";
 
+pub async fn query_latest_version(
+    client: &Client,
+    package: &str,
+    arch: &str,
+) -> Result<Option<String>> {
+    if package.trim().is_empty() {
+        return Ok(None);
+    }
+    let q_suffix = aptoide_cpu_query_suffix(arch);
+    let timeout = std::time::Duration::from_secs(8);
+    let meta_url = format!("{APTOIDE_API_BASE}getAppMeta?package_name={package}{q_suffix}");
+    if let Ok(resp) = client.get(&meta_url).timeout(timeout).send().await {
+        if resp.status().is_success() {
+            if let Ok(meta) = resp.json::<serde_json::Value>().await {
+                let pkg_ok = meta["data"]["package"]
+                    .as_str()
+                    .is_none_or(|p| p == package);
+                if pkg_ok {
+                    if let Some(ver) = meta["data"]["file"]["vername"]
+                        .as_str()
+                        .map(str::trim)
+                        .filter(|v| !v.is_empty())
+                    {
+                        return Ok(Some(ver.to_string()));
+                    }
+                }
+            }
+        }
+    }
+
+    let list_url =
+        format!("{APTOIDE_API_BASE}listAppVersions?package_name={package}&limit=5{q_suffix}");
+    let resp = client.get(&list_url).timeout(timeout).send().await?;
+    if !resp.status().is_success() {
+        anyhow::bail!("aptoide: HTTP {} for {package}", resp.status());
+    }
+    let body: serde_json::Value = resp
+        .json()
+        .await
+        .context("aptoide: failed to parse listAppVersions JSON")?;
+    let list = body["list"]
+        .as_array()
+        .or_else(|| body["datalist"]["list"].as_array());
+    Ok(list
+        .and_then(|arr| arr.first())
+        .and_then(|item| item["file"]["vername"].as_str())
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty()))
+}
+
 fn aptoide_cpu_query_suffix(arch: &str) -> String {
     use crate::config::apps::Arch;
     use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};

@@ -76,7 +76,18 @@ async fn run(cli: Cli) -> Result<()> {
             .await
         }
 
-        Commands::CheckUpdates { json } => orchestrator::check_updates(&config, json).await,
+        Commands::CheckUpdates {
+            json,
+            out,
+            check_apk_versions,
+        } => orchestrator::check_updates(&config, json, out.as_deref(), check_apk_versions).await,
+
+        Commands::RecordBuildState {
+            report,
+            registry,
+            test_report,
+            cache,
+        } => handlers::handle_record_build_state(&config, report, registry, test_report, cache),
 
         Commands::GenerateMatrix { apps, arch, mode } => {
             orchestrator::generate_matrix(&config, &apps, &arch, &mode).await
@@ -88,16 +99,16 @@ async fn run(cli: Cli) -> Result<()> {
             apps,
         } => handlers::handle_validate(&config, strict, online, apps).await,
 
-        Commands::Clean { all, stale_tools } => {
-            if stale_tools {
-                utils::clean_stale_tools(&config)
-            } else {
-                utils::cache::clean_cache(&config, all)
-            }
-        }
+        Commands::Clean { all, stale_tools } => handlers::handle_clean(&config, all, stale_tools),
 
         Commands::DownloadTools { apps } => handlers::handle_download_tools(&config, apps).await,
 
+        other => run_utility_command(&config, other).await,
+    }
+}
+
+async fn run_utility_command(config: &config::Config, cmd: Commands) -> Result<()> {
+    match cmd {
         Commands::GenAppsJson {
             registry,
             report,
@@ -107,7 +118,7 @@ async fn run(cli: Cli) -> Result<()> {
             out,
             update_dir,
         } => handlers::handle_gen_apps_json(
-            &config,
+            config,
             crate::pages::GenAppsJsonOptions {
                 registry_path: Some(registry),
                 build_report_path: report,
@@ -124,7 +135,7 @@ async fn run(cli: Cli) -> Result<()> {
             arch,
             dry_run,
             force,
-        } => handlers::handle_fetch_apk(&config, app, arch, dry_run, force).await,
+        } => handlers::handle_fetch_apk(config, app, arch, dry_run, force).await,
 
         Commands::VerifyModule { zip } => {
             crate::module::verify_bundle(&zip)?;
@@ -134,7 +145,7 @@ async fn run(cli: Cli) -> Result<()> {
 
         Commands::Keystore { info } => {
             if info {
-                utils::keystore::print_info(&config).await
+                utils::keystore::print_info(config).await
             } else {
                 println!("Use --info to print keystore details.");
                 Ok(())
@@ -142,7 +153,7 @@ async fn run(cli: Cli) -> Result<()> {
         }
 
         Commands::Patches { app, mode, json } => {
-            handlers::handle_patches(&config, app, mode, json).await
+            handlers::handle_patches(config, app, mode, json).await
         }
 
         Commands::Test {
@@ -157,7 +168,7 @@ async fn run(cli: Cli) -> Result<()> {
             report,
         } => {
             handlers::handle_test(
-                &config,
+                config,
                 apps,
                 output,
                 require_device,
@@ -171,11 +182,11 @@ async fn run(cli: Cli) -> Result<()> {
             .await
         }
 
-        Commands::Doctor => utils::doctor::run_doctor(&config).await,
+        Commands::Doctor => utils::doctor::run_doctor(config).await,
 
         Commands::Sources { sub } => match sub {
             SourcesSubcommand::Probe { app, arch, version } => {
-                handlers::handle_sources_probe(&config, app, arch, version).await
+                handlers::handle_sources_probe(config, app, arch, version).await
             }
         },
 
@@ -184,7 +195,9 @@ async fn run(cli: Cli) -> Result<()> {
                 path,
                 fail_threshold,
                 r#continue,
-            } => handlers::handle_report_check(&config, path, fail_threshold, r#continue),
+            } => handlers::handle_report_check(config, path, fail_threshold, r#continue),
         },
+
+        _ => unreachable!("handled in run()"),
     }
 }

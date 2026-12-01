@@ -118,17 +118,16 @@ impl ApkSource for ApkpureSource {
     }
 }
 
-pub(crate) async fn resolve_apkpure_api_url(
+async fn fetch_apkpure_version_list(
     client: &Client,
     package: &str,
-    arch: &str,
-    target_version: Option<&str>,
     extra_headers: &std::collections::HashMap<String, String>,
-) -> Result<String> {
+    timeout: std::time::Duration,
+) -> Result<Vec<serde_json::Value>> {
     let url =
         format!("https://tapi.pureapk.com/v3/get_app_his_version?package_name={package}&hl=en");
 
-    let mut req = client.get(&url);
+    let mut req = client.get(&url).timeout(timeout);
     for (k, v) in extra_headers {
         req = req.header(k.as_str(), v.as_str());
     }
@@ -166,6 +165,62 @@ pub(crate) async fn resolve_apkpure_api_url(
         warn!("apkpure_api: empty version_list for {package}");
         anyhow::bail!("apkpure_api: empty version_list for {package}");
     }
+    Ok(version_list.clone())
+}
+
+pub async fn query_latest_version(
+    client: &Client,
+    package: &str,
+    arch: &str,
+    extra_headers: &std::collections::HashMap<String, String>,
+) -> Result<Option<String>> {
+    if package.trim().is_empty() {
+        return Ok(None);
+    }
+    let version_list = fetch_apkpure_version_list(
+        client,
+        package,
+        extra_headers,
+        std::time::Duration::from_secs(8),
+    )
+    .await?;
+    let is_hw = |s: &str| s.to_ascii_lowercase().contains("-hw");
+    let entry = version_list
+        .iter()
+        .find(|e| {
+            let vn = e["version_name"].as_str().unwrap_or("").trim();
+            !vn.is_empty()
+                && !is_hw(vn)
+                && e.get("native_code")
+                    .and_then(|v| v.as_array())
+                    .is_some_and(|nc| nc.iter().any(|c| c.as_str() == Some(arch)))
+        })
+        .or_else(|| {
+            version_list.iter().find(|e| {
+                let vn = e["version_name"].as_str().unwrap_or("").trim();
+                !vn.is_empty() && !is_hw(vn)
+            })
+        });
+    Ok(entry
+        .and_then(|e| e["version_name"].as_str())
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty()))
+}
+
+pub(crate) async fn resolve_apkpure_api_url(
+    client: &Client,
+    package: &str,
+    arch: &str,
+    target_version: Option<&str>,
+    extra_headers: &std::collections::HashMap<String, String>,
+) -> Result<String> {
+    let version_list = fetch_apkpure_version_list(
+        client,
+        package,
+        extra_headers,
+        std::time::Duration::from_secs(20),
+    )
+    .await?;
 
     let is_hw = |s: &str| s.to_ascii_lowercase().contains("-hw");
     let target_wants_hw = target_version.is_some_and(is_hw);

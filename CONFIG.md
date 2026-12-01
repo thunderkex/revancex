@@ -276,6 +276,11 @@ build:
       - "E AndroidRuntime"
 ```
 
+### Version & Transient Cache
+
+- `build.version_cache` (`./config/version_cache.json`): Persistent post-build state (`patch_source_tags`, `app_versions`, `app_patch_bundles`, `app_patch_digests`). Strictly read-only during `revancex check-updates`; updated post-build only for succeeded apps via `revancex record-build-state`.
+- `{temp_dir}/negative_cache.json`: Transient 8-hour TTL cache for failed APK source lookups, stored separately outside `config/` so it is never committed.
+
 ---
 
 ## 4. Root Module Bundles (`config/modules.yaml`)
@@ -424,7 +429,7 @@ ReVanceX automatically classifies build failures into `failure_category` and pop
 
 ### CI/CD Evaluation
 
-Use `revancex report check` to evaluate reports and enforce quality gates:
+Use `revancex report check` to evaluate reports and enforce quality gates, and `revancex record-build-state` after building and testing to commit post-build provenance (`patch_source_key`, `patch_bundle_id`, `patch_bundle_tag`, `patch_digest`) and resolved versions into `config/version_cache.json` only for succeeded apps:
 
 ```bash
 # Exit non-zero only if failed/conflicted apps (excluding allow_build_failure) exceed 15%
@@ -432,6 +437,13 @@ revancex report check ./output/BUILD_REPORT.json --fail-threshold 15
 
 # Warning mode: always exits 0 to allow releasing successful apps
 revancex report check ./output/BUILD_REPORT.json --continue
+
+# Commit ground-truth post-build state to config/version_cache.json for succeeded apps only
+revancex record-build-state \
+  --report output/BUILD_REPORT.json \
+  --registry config/releases_registry.json \
+  --test-report output/TEST_REPORT.json \
+  --cache config/version_cache.json
 ```
 
 ## Build output & logs

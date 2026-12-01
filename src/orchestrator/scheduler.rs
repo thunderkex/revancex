@@ -17,16 +17,81 @@ pub struct BuildSummary {
     pub skipped_unconfigured: Vec<String>,
 }
 
-#[allow(clippy::too_many_arguments)]
+fn failed_patch_download_report(
+    cfg: &Config,
+    id: &str,
+    app: &AppConfig,
+    patch_results: Option<&std::collections::BTreeMap<String, Result<String, String>>>,
+) -> Option<(String, AppBuildReport)> {
+    let res_map = patch_results?;
+    if app.patch_source.is_empty() || app.patch_source == "none" {
+        return None;
+    }
+    let sk = crate::utils::cache::app_patch_source_key(cfg, app)
+        .unwrap_or_else(|| app.patch_source.clone());
+    let Err(reason) = res_map
+        .get(&sk)
+        .or_else(|| res_map.get(&app.patch_source))?
+    else {
+        return None;
+    };
+    let err_msg = format!(
+        "Patch bundle download failed for source '{}': {}",
+        app.patch_source, reason
+    );
+    ui::item_fail(id, &app.display_name(id), "", &err_msg, None);
+    let mut rep = AppBuildReport::failed(err_msg.clone());
+    rep.patch_source_key = crate::utils::cache::app_patch_source_key(cfg, app);
+    Some((err_msg, rep))
+}
+
+fn timeout_build_report(
+    cfg: &Config,
+    id: &str,
+    app: &AppConfig,
+    budget_secs: u64,
+) -> (Option<String>, AppBuildReport) {
+    let err_msg = format!("{id}: per-app time budget exceeded ({budget_secs}s)");
+    tracing::error!("{err_msg}");
+    (
+        None,
+        AppBuildReport {
+            status: crate::report::BuildStatus::Failed,
+            target_version: app.version.clone(),
+            target_version_reason: Some(format!("time budget exceeded ({budget_secs}s)")),
+            error: Some(err_msg.clone()),
+            failure_category: Some(FailureCategory::Other),
+            warnings: vec![err_msg],
+            attempted_sources: vec![],
+            patch_source_key: crate::utils::cache::app_patch_source_key(cfg, app),
+            ..Default::default()
+        },
+    )
+}
+
+fn cleanup_failed_app_outputs(output_dir: &str, id: &str, report_output_path: Option<&str>) {
+    if let Some(path) = report_output_path {
+        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(format!("{path}.idsig"));
+    }
+    let _ = std::fs::remove_file(format!("{output_dir}/{id}.apk"));
+    let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk"));
+    let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk.idsig"));
+}
+
+pub struct PipelineOptions<'a> {
+    pub arch: &'a str,
+    pub mode: Option<&'a str>,
+    pub force: bool,
+    pub output_dir: &'a str,
+    pub patch_results: Option<&'a std::collections::BTreeMap<String, Result<String, String>>>,
+    pub net: Arc<crate::net::SharedNet>,
+}
+
 pub async fn run_pipeline(
     cfg: &Config,
     targets: &[String],
-    arch: &str,
-    mode: Option<&str>,
-    force: bool,
-    output_dir: &str,
-    patch_results: Option<&std::collections::BTreeMap<String, Result<String, String>>>,
-    net: Arc<crate::net::SharedNet>,
+    opts: &PipelineOptions<'_>,
 ) -> Result<BuildSummary> {
     let semaphore = Arc::new(Semaphore::new(cfg.build.workers));
     let cfg_arc = Arc::new(cfg.clone());
@@ -40,31 +105,25 @@ pub async fn run_pipeline(
 
     for id in targets {
         if let Some(app) = cfg.apps.get(id) {
-            if let Some(res_map) = patch_results {
-                if !app.patch_source.is_empty() && app.patch_source != "none" {
-                    if let Some(Err(reason)) = res_map.get(&app.patch_source) {
-                        let err_msg = format!(
-                            "Patch bundle download failed for source '{}': {}",
-                            app.patch_source, reason
-                        );
-                        ui::item_fail(id, &app.display_name(id), "", &err_msg, None);
-                        failed.push((id.clone(), err_msg.clone()));
-                        reports.insert(id.clone(), AppBuildReport::failed(err_msg));
-                        continue;
-                    }
-                }
+            if let Some((err_msg, rep)) =
+                failed_patch_download_report(cfg, id, app, opts.patch_results)
+            {
+                failed.push((id.clone(), err_msg));
+                reports.insert(id.clone(), rep);
+                continue;
             }
 
             let id_key = id.clone();
             let id = id.clone();
             let app = app.clone();
             let cfg = cfg_arc.clone();
-            let arch = arch.to_string();
-            let cli_mode = mode.map(|m| m.to_string());
-            let output_dir = output_dir.to_string();
+            let arch = opts.arch.to_string();
+            let cli_mode = opts.mode.map(|m| m.to_string());
+            let force = opts.force;
+            let output_dir = opts.output_dir.to_string();
             let sem = semaphore.clone();
             let breaker_reg = breaker_registry.clone();
-            let net_clone = net.clone();
+            let net_clone = opts.net.clone();
 
             ui::register_item(&id);
             let handle = tokio::spawn(async move {
@@ -83,37 +142,17 @@ pub async fn run_pipeline(
                     net: &net_clone,
                 };
                 let app_fut = build_single(&req);
-                let res = match tokio::time::timeout(
+                let mut res = match tokio::time::timeout(
                     std::time::Duration::from_secs(budget_secs),
                     app_fut,
                 )
                 .await
                 {
                     Ok(r) => r,
-                    Err(_) => {
-                        let err_msg =
-                            format!("{id}: per-app time budget exceeded ({budget_secs}s)");
-                        tracing::error!("{err_msg}");
-                        (
-                            None,
-                            AppBuildReport {
-                                status: crate::report::BuildStatus::Failed,
-                                target_version: app.version.clone(),
-                                target_version_reason: Some(format!(
-                                    "time budget exceeded ({budget_secs}s)"
-                                )),
-                                error: Some(err_msg.clone()),
-                                failure_category: Some(FailureCategory::Other),
-                                warnings: vec![err_msg],
-                                attempted_sources: vec![],
-                                ..Default::default()
-                            },
-                        )
-                    }
+                    Err(_) => timeout_build_report(&cfg, &id, &app, budget_secs),
                 };
                 breaker_reg.record_app_completed();
                 let elapsed = started.elapsed();
-                let mut res = res;
                 res.1.total_duration_ms = elapsed.as_millis() as u64;
                 ui::record_duration(&id, elapsed);
                 report_item(&id, &app, &res.0, &res.1, elapsed);
@@ -135,13 +174,7 @@ pub async fn run_pipeline(
                     .unwrap_or_else(|| "build failed".to_string());
                 info!("Build failed for {id}: {err_str}");
                 failed.push((id.clone(), err_str));
-                if let Some(ref path) = report.output_path {
-                    let _ = std::fs::remove_file(path);
-                    let _ = std::fs::remove_file(format!("{path}.idsig"));
-                }
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}.apk"));
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk"));
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk.idsig"));
+                cleanup_failed_app_outputs(opts.output_dir, &id, report.output_path.as_deref());
                 reports.insert(id.clone(), report);
             }
             Err(e) => {
@@ -149,9 +182,7 @@ pub async fn run_pipeline(
                 ui::item_fail(&id, &id, "", &err_str, None);
                 failed.push((id.clone(), err_str.clone()));
                 reports.insert(id.clone(), AppBuildReport::failed(err_str));
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}.apk"));
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk"));
-                let _ = std::fs::remove_file(format!("{output_dir}/{id}-patched.apk.idsig"));
+                cleanup_failed_app_outputs(opts.output_dir, &id, None);
             }
         }
     }
@@ -176,7 +207,6 @@ pub async fn run_pipeline(
     })
 }
 
-/// One result line per app, printed as soon as the app finishes.
 fn report_item(
     id: &str,
     app: &AppConfig,
@@ -261,7 +291,63 @@ fn detect_supported_archs(apk_path: &str, arch_mode: &str) -> Vec<String> {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[derive(Default)]
+struct PatchProvenance {
+    source_key: Option<String>,
+    bundle_id: Option<String>,
+    bundle_tag: Option<String>,
+    digest: Option<String>,
+}
+
+fn resolve_patch_provenance(
+    cfg: &Config,
+    app: &AppConfig,
+    mpp_path: Option<&str>,
+    meta: Option<&[crate::patcher::metadata::PatchMeta]>,
+) -> PatchProvenance {
+    let Some(source_key) = crate::utils::cache::app_patch_source_key(cfg, app) else {
+        return PatchProvenance::default();
+    };
+
+    let Some(mpp) = mpp_path else {
+        return PatchProvenance {
+            source_key: Some(source_key),
+            ..Default::default()
+        };
+    };
+    let sidecar = crate::utils::tools::load_tool_sidecar(mpp);
+    let source_entry = cfg.patch_sources.get(&app.patch_source);
+    let repo = source_entry
+        .map(|s| s.repo.as_str())
+        .or_else(|| sidecar.as_ref().map(|s| s.repo.as_str()))
+        .or_else(|| {
+            app.patch_source
+                .contains('/')
+                .then_some(app.patch_source.as_str())
+        });
+
+    let (bundle_id, bundle_tag) = if let Some(ref sc) = sidecar {
+        let bid = repo
+            .map(|r| crate::utils::cache::canonical_patch_bundle_id(r, &sc.tag, &sc.asset_name));
+        (bid, Some(sc.tag.clone()))
+    } else {
+        (None, None)
+    };
+    let digest = meta
+        .and_then(|patches| {
+            crate::patcher::metadata::compute_app_mpp_digest(mpp, patches, app).ok()
+        })
+        .or_else(|| sidecar.map(|s| s.sha256))
+        .or_else(|| crate::utils::tools::compute_file_sha256(mpp).ok());
+
+    PatchProvenance {
+        source_key: Some(source_key),
+        bundle_id,
+        bundle_tag,
+        digest,
+    }
+}
+
 struct BuildCtx<'a> {
     id: &'a str,
     app: &'a AppConfig,
@@ -274,6 +360,10 @@ struct BuildCtx<'a> {
     version_conflict: Option<Vec<(String, Vec<String>)>>,
     strategy_str: String,
     newest_supported: Option<String>,
+    patch_source_key: Option<String>,
+    patch_bundle_id: Option<String>,
+    patch_bundle_tag: Option<String>,
+    patch_digest: Option<String>,
 }
 
 struct FetchMeta {
@@ -289,10 +379,36 @@ struct FetchMeta {
     is_downgraded: bool,
     file_sha256: Option<String>,
     cert_sha: Option<String>,
+    github_provenance: Option<builder::GithubReleaseProvenance>,
 }
 
 impl<'a> BuildCtx<'a> {
     fn base_report(&self, fetch: Option<&FetchMeta>) -> AppBuildReport {
+        let (patch_source_key, patch_bundle_id, patch_bundle_tag, patch_digest) =
+            if self.app.patch_source.is_empty() || self.app.patch_source == "none" {
+                if let Some(prov) = fetch.and_then(|f| f.github_provenance.as_ref()) {
+                    (
+                        None,
+                        Some(crate::utils::cache::canonical_github_apk_bundle_id(
+                            &prov.repo,
+                            &prov.asset_name,
+                            &prov.tag,
+                        )),
+                        Some(prov.tag.clone()),
+                        fetch.and_then(|f| f.file_sha256.clone()),
+                    )
+                } else {
+                    (None, None, None, None)
+                }
+            } else {
+                (
+                    self.patch_source_key.clone(),
+                    self.patch_bundle_id.clone(),
+                    self.patch_bundle_tag.clone(),
+                    self.patch_digest.clone(),
+                )
+            };
+
         AppBuildReport {
             status: crate::report::BuildStatus::Failed,
             requested_version: fetch.and_then(|f| f.requested_version.clone()),
@@ -315,6 +431,10 @@ impl<'a> BuildCtx<'a> {
             attempted_sources: fetch.map(|f| f.fetch_attempts.clone()).unwrap_or_default(),
             sha256: fetch.and_then(|f| f.file_sha256.clone()),
             cert_sha256: fetch.and_then(|f| f.cert_sha.clone()),
+            patch_source_key,
+            patch_bundle_id,
+            patch_bundle_tag,
+            patch_digest,
             ..Default::default()
         }
     }
@@ -377,10 +497,17 @@ async fn resolve_build_ctx<'a>(
         }
         _ => None,
     };
-    let meta = match crate::patcher::metadata::resolve_mpp_path(cfg, app) {
+    let mpp_path = crate::patcher::metadata::resolve_mpp_path(cfg, app);
+    let meta = match mpp_path {
         Some(ref p) => crate::patcher::metadata::load(cfg, p).await.ok(),
         None => None,
     };
+    let provenance = resolve_patch_provenance(
+        cfg,
+        app,
+        mpp_path.as_deref(),
+        meta.as_deref().map(|v| v.as_slice()),
+    );
     let (target_ver, _, strategy_str) = crate::builder::resolve_app_version_and_strategy(
         id,
         app,
@@ -416,6 +543,10 @@ async fn resolve_build_ctx<'a>(
         version_conflict,
         strategy_str,
         newest_supported,
+        patch_source_key: provenance.source_key,
+        patch_bundle_id: provenance.bundle_id,
+        patch_bundle_tag: provenance.bundle_tag,
+        patch_digest: provenance.digest,
     }
 }
 
@@ -624,6 +755,7 @@ async fn fetch_build_input_apk(
         is_downgraded,
         file_sha256: None,
         cert_sha: None,
+        github_provenance: succ.github_provenance,
     })
 }
 
@@ -1163,4 +1295,90 @@ async fn build_single(req: &BuildSingleReq<'_>) -> (Option<String>, AppBuildRepo
             root_payload_path,
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn base_report_populates_mpp_and_github_apk_provenance() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut cfg = crate::config::load_config("./config").unwrap();
+        let tools_dir = dir.path().join("tools");
+        std::fs::create_dir_all(&tools_dir).unwrap();
+        cfg.build.tools_dir = tools_dir.to_string_lossy().to_string();
+
+        let mpp_path = tools_dir.join("patches_anddea_revanced-patches_dev.mpp");
+        std::fs::write(&mpp_path, b"dummy").unwrap();
+        std::fs::write(
+            format!("{}.meta.json", mpp_path.display()),
+            r#"{
+  "repo": "anddea/revanced-patches",
+  "branch": "dev",
+  "tag": "v4.4.0-dev.9",
+  "asset_name": "patches-4.4.0-dev.9.mpp",
+  "sha256": "deadbeef",
+  "etag": null,
+  "fetched_at": "2026-11-30T00:00:00Z"
+}"#,
+        )
+        .unwrap();
+
+        let yt_app = cfg.apps.get("youtube").unwrap();
+        let prov = resolve_patch_provenance(&cfg, yt_app, Some(&mpp_path.to_string_lossy()), None);
+        assert_eq!(prov.source_key.as_deref(), Some("anddea@dev"));
+        assert_eq!(
+            prov.bundle_id.as_deref(),
+            Some("anddea/revanced-patches/patches-4.4.0-dev.9.mpp")
+        );
+        assert_eq!(prov.bundle_tag.as_deref(), Some("v4.4.0-dev.9"));
+        assert_eq!(prov.digest.as_deref(), Some("deadbeef"));
+
+        let microg_app = cfg.apps.get("microg").unwrap();
+        let ctx = BuildCtx {
+            id: "microg",
+            app: microg_app,
+            effective_mode: "install",
+            patch_supported: crate::patcher::metadata::CompatibleVersions::Unknown,
+            meta: None,
+            target_ver: None,
+            target_version_reason: Some("install mode (no patches)".to_string()),
+            patch_supported_list: vec![],
+            version_conflict: None,
+            strategy_str: "auto".to_string(),
+            newest_supported: None,
+            patch_source_key: None,
+            patch_bundle_id: None,
+            patch_bundle_tag: None,
+            patch_digest: None,
+        };
+        let fetch = FetchMeta {
+            raw_apk: "microg.apk".to_string(),
+            fetch_attempts: vec![],
+            fetched_version: Some("7.3.2".to_string()),
+            fetch_warnings: vec![],
+            requested_version: None,
+            candidates_tried: vec![],
+            resolved_source: Some("github".to_string()),
+            resolved_ver: Some("7.3.2".to_string()),
+            effective_target_ver: Some("7.3.2".to_string()),
+            is_downgraded: false,
+            file_sha256: None,
+            cert_sha: None,
+            github_provenance: Some(builder::GithubReleaseProvenance {
+                repo: "MorpheApp/MicroG-RE".to_string(),
+                tag: "v5.10.0".to_string(),
+                asset_name: "microg.apk".to_string(),
+            }),
+        };
+        let rep = ctx.base_report(Some(&fetch));
+        assert_eq!(rep.patch_source_key, None);
+        assert_eq!(
+            rep.patch_bundle_id.as_deref(),
+            Some("MorpheApp/MicroG-RE/microg.apk@v5.10.0")
+        );
+        assert_eq!(rep.patch_bundle_tag.as_deref(), Some("v5.10.0"));
+        assert_eq!(rep.patch_digest, None);
+    }
 }

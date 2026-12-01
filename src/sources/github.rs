@@ -95,9 +95,12 @@ impl ApkSource for GithubSource {
                 FileKind::Apk
             };
 
-            let mut resolved = Resolved::simple(chosen.url, Some(rel.tag), arch);
+            let mut resolved = Resolved::simple(chosen.url, Some(rel.tag.clone()), arch);
             resolved.file_kind = kind;
             resolved.trace = trace;
+            resolved.upstream_repo = Some(repo.to_string());
+            resolved.upstream_tag = Some(rel.tag);
+            resolved.asset_name = Some(chosen.name);
 
             Ok(Some(resolved))
         })

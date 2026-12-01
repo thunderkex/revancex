@@ -167,6 +167,14 @@ pub async fn handle_validate(
     Ok(())
 }
 
+pub fn handle_clean(config: &Config, all: bool, stale_tools: bool) -> Result<()> {
+    if stale_tools {
+        utils::clean_stale_tools(config)
+    } else {
+        utils::cache::clean_cache(config, all)
+    }
+}
+
 pub async fn handle_download_tools(config: &Config, apps: String) -> Result<()> {
     utils::check_java_version(config.build.java_min_version)?;
     let targets = orchestrator::resolver::resolve_targets(config, &apps)?;
@@ -536,6 +544,33 @@ pub fn handle_report_check(
             None,
         );
     }
+    Ok(())
+}
+
+pub fn handle_record_build_state(
+    config: &Config,
+    report: std::path::PathBuf,
+    registry: std::path::PathBuf,
+    test_report: Option<std::path::PathBuf>,
+    cache: Option<std::path::PathBuf>,
+) -> Result<()> {
+    let cache_path = cache.unwrap_or_else(|| std::path::PathBuf::from(&config.build.version_cache));
+    let summary = utils::cache::record_build_state_to_cache(
+        config,
+        &report,
+        &registry,
+        test_report.as_deref(),
+        &cache_path,
+    )?;
+    let msg = format!(
+        "recorded state to {}: {} app(s) updated, {} failed/skipped, {} source(s) advanced, {} source(s) held",
+        summary.cache_path.display(),
+        summary.updated_apps.len(),
+        summary.skipped_failed_apps.len(),
+        summary.updated_sources.len(),
+        summary.held_sources.len(),
+    );
+    ui::item_ok("record-build-state", "", &msg, None);
     Ok(())
 }
 

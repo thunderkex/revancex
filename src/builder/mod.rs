@@ -64,6 +64,15 @@ pub enum CacheCheckResult {
     Miss,
 }
 
+fn remove_cached_apk_and_sidecars(p: &str) {
+    if Path::new(p).exists() {
+        let _ = std::fs::remove_file(p);
+    }
+    let _ = std::fs::remove_file(format!("{p}.version"));
+    let _ = std::fs::remove_file(format!("{p}.strategy"));
+    let _ = std::fs::remove_file(format!("{p}.gh_meta.json"));
+}
+
 pub fn check_cached_input_apk(
     id: &str,
     dest_candidates: &[&str],
@@ -74,10 +83,8 @@ pub fn check_cached_input_apk(
         for p in dest_candidates {
             if Path::new(p).exists() {
                 info!("{id}: --force: removing cached input APK {p}");
-                let _ = std::fs::remove_file(p);
             }
-            let _ = std::fs::remove_file(format!("{p}.version"));
-            let _ = std::fs::remove_file(format!("{p}.strategy"));
+            remove_cached_apk_and_sidecars(p);
         }
         return CacheCheckResult::Miss;
     }
@@ -122,11 +129,7 @@ pub fn check_cached_input_apk(
                                 } else {
                                     info!("{id}: cached input is v{cached}, target is v{target} — cache is stale, refetching");
                                     for clean_p in dest_candidates {
-                                        if Path::new(clean_p).exists() {
-                                            let _ = std::fs::remove_file(clean_p);
-                                        }
-                                        let _ = std::fs::remove_file(format!("{clean_p}.version"));
-                                        let _ = std::fs::remove_file(format!("{clean_p}.strategy"));
+                                        remove_cached_apk_and_sidecars(clean_p);
                                     }
                                     return CacheCheckResult::Stale {
                                         cached: cached.clone(),
@@ -136,11 +139,7 @@ pub fn check_cached_input_apk(
                             } else {
                                 info!("{id}: cached input APK at {p} has unreadable version — treating as stale");
                                 for clean_p in dest_candidates {
-                                    if Path::new(clean_p).exists() {
-                                        let _ = std::fs::remove_file(clean_p);
-                                    }
-                                    let _ = std::fs::remove_file(format!("{clean_p}.version"));
-                                    let _ = std::fs::remove_file(format!("{clean_p}.strategy"));
+                                    remove_cached_apk_and_sidecars(clean_p);
                                 }
                                 return CacheCheckResult::Stale {
                                     cached: "unknown".to_string(),
@@ -324,6 +323,37 @@ where
     );
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct GithubReleaseProvenance {
+    pub repo: String,
+    pub tag: String,
+    pub asset_name: String,
+}
+
+fn gh_meta_sidecar_path(apk_path: &str) -> String {
+    format!("{apk_path}.gh_meta.json")
+}
+
+async fn save_gh_provenance_sidecar(apk_path: &str, provenance: Option<&GithubReleaseProvenance>) {
+    let sidecar_path = gh_meta_sidecar_path(apk_path);
+    if let Some(prov) = provenance {
+        if let Ok(mut json) = serde_json::to_string_pretty(prov) {
+            json.push('\n');
+            crate::utils::warn_io(
+                tokio::fs::write(&sidecar_path, json).await,
+                &format!("Writing GitHub provenance sidecar for {apk_path}"),
+            );
+        }
+    } else {
+        let _ = tokio::fs::remove_file(&sidecar_path).await;
+    }
+}
+
+fn load_gh_provenance_sidecar(apk_path: &str) -> Option<GithubReleaseProvenance> {
+    let content = std::fs::read_to_string(gh_meta_sidecar_path(apk_path)).ok()?;
+    serde_json::from_str(&content).ok()
+}
+
 #[derive(Debug, Clone)]
 pub struct FetchApkSuccess {
     pub path: String,
@@ -332,6 +362,7 @@ pub struct FetchApkSuccess {
     pub warnings: Vec<String>,
     pub requested_version: Option<String>,
     pub candidates_tried: Vec<String>,
+    pub github_provenance: Option<GithubReleaseProvenance>,
 }
 
 #[derive(Debug)]
@@ -430,6 +461,7 @@ struct DirectUrlCtx<'a> {
 async fn verify_direct_downloaded_apk(
     dctx: &DirectUrlCtx<'_>,
     final_url: String,
+    gh_upstream: Option<GithubReleaseProvenance>,
     dur: u64,
     all_attempts: &mut Vec<crate::orchestrator::scheduler::SourceAttemptRecord>,
 ) -> Option<FetchApkSuccess> {
@@ -458,6 +490,7 @@ async fn verify_direct_downloaded_apk(
             dctx.id
         );
         let _ = tokio::fs::remove_file(dctx.dest).await;
+        let _ = tokio::fs::remove_file(gh_meta_sidecar_path(dctx.dest)).await;
         all_attempts.push(make_attempt(AttemptArgs {
             source: "direct",
             outcome: "bad_zip",
@@ -506,6 +539,7 @@ async fn verify_direct_downloaded_apk(
             tokio::fs::write(format!("{}.strategy", dctx.dest), dctx.strategy_str).await,
             &format!("Writing strategy sidecar for {}", dctx.dest),
         );
+        save_gh_provenance_sidecar(dctx.dest, gh_upstream.as_ref()).await;
         all_attempts.push(make_attempt(AttemptArgs {
             source: "direct",
             outcome: "hit",
@@ -526,6 +560,7 @@ async fn verify_direct_downloaded_apk(
                 .target_ver
                 .map(|v| vec![v.to_string()])
                 .unwrap_or_default(),
+            github_provenance: gh_upstream,
         });
     }
 
@@ -557,6 +592,7 @@ async fn verify_direct_downloaded_apk(
         )
     };
     let _ = tokio::fs::remove_file(dctx.dest).await;
+    let _ = tokio::fs::remove_file(gh_meta_sidecar_path(dctx.dest)).await;
     all_attempts.push(make_attempt(AttemptArgs {
         source: "direct",
         outcome: outcome_str,
@@ -576,7 +612,7 @@ async fn try_direct_apk_url(
     all_attempts: &mut Vec<crate::orchestrator::scheduler::SourceAttemptRecord>,
 ) -> Option<FetchApkSuccess> {
     let t0 = std::time::Instant::now();
-    let final_url = if url.contains("github.com") && url.contains("/releases/") {
+    let (final_url, gh_upstream) = if url.contains("github.com") && url.contains("/releases/") {
         resolve_github_asset_url(
             dctx.client,
             url,
@@ -584,16 +620,19 @@ async fn try_direct_apk_url(
             &dctx.cfg.build.asset_exclude_patterns,
         )
         .await
-        .unwrap_or_else(|_| url.to_string())
+        .unwrap_or_else(|_| (url.to_string(), None))
     } else if url.contains("d.apkpure.") {
-        resolve_apkpure_cdn_url(
-            Some(dctx.no_redirect_client),
-            url,
-            Some("https://apkpure.com/"),
+        (
+            resolve_apkpure_cdn_url(
+                Some(dctx.no_redirect_client),
+                url,
+                Some("https://apkpure.com/"),
+            )
+            .await,
+            None,
         )
-        .await
     } else {
-        url.to_string()
+        (url.to_string(), None)
     };
     let referer = url.contains("apkpure.").then_some("https://apkpure.com/");
 
@@ -646,7 +685,7 @@ async fn try_direct_apk_url(
     }
 
     let dur = t0.elapsed().as_millis() as u64;
-    verify_direct_downloaded_apk(dctx, final_url, dur, all_attempts).await
+    verify_direct_downloaded_apk(dctx, final_url, gh_upstream, dur, all_attempts).await
 }
 
 struct FetchRunCtx<'a> {
@@ -665,6 +704,7 @@ struct FetchRunCtx<'a> {
     effective_registry: &'a Arc<crate::sources::breaker::BreakerRegistry>,
     shared_attempts: &'a SharedAttempts,
     candidates_tried: &'a Arc<std::sync::Mutex<Vec<String>>>,
+    github_provenance: &'a Arc<std::sync::Mutex<Option<GithubReleaseProvenance>>>,
 }
 
 async fn probe_candidate_versions(
@@ -789,8 +829,8 @@ fn record_source_failure_attempt(
     let block_kind = crate::sources::breaker::classify_error(&err_msg);
     ctx.record_failure(meta.sname, &block_kind);
     if block_kind == crate::sources::breaker::BlockKind::NotFound {
-        crate::utils::cache::record_negative_cache_file(
-            &rctx.cfg.build.version_cache,
+        crate::utils::cache::record_negative_cache_in_temp_dir(
+            &rctx.cfg.build.temp_dir,
             meta.sname,
             &rctx.app.package,
             meta.cur_target,
@@ -814,6 +854,7 @@ async fn verify_and_record_source_apk(
     rctx: &FetchRunCtx<'_>,
     meta: &SourceAttemptMeta<'_>,
     r_url: String,
+    gh_prov: Option<GithubReleaseProvenance>,
     path: std::path::PathBuf,
 ) -> Result<Option<String>> {
     let actual_ver = match inspect_downloaded_source_apk(
@@ -842,6 +883,7 @@ async fn verify_and_record_source_apk(
                 );
             }
             let _ = tokio::fs::remove_file(rctx.dest).await;
+            let _ = tokio::fs::remove_file(gh_meta_sidecar_path(rctx.dest)).await;
             crate::utils::lock_unpoisoned(rctx.shared_attempts).push(make_attempt(AttemptArgs {
                 source: meta.sname,
                 outcome,
@@ -867,6 +909,7 @@ async fn verify_and_record_source_apk(
 
     if matches_cur || (!rctx.is_strictly_pinned && in_patch_compat) {
         ctx.record_success(meta.sname);
+        *crate::utils::lock_unpoisoned(rctx.github_provenance) = gh_prov;
         crate::utils::lock_unpoisoned(rctx.shared_attempts).push(make_attempt(AttemptArgs {
             source: meta.sname,
             outcome: "hit",
@@ -885,9 +928,10 @@ async fn verify_and_record_source_apk(
     }
 
     let _ = tokio::fs::remove_file(rctx.dest).await;
+    let _ = tokio::fs::remove_file(gh_meta_sidecar_path(rctx.dest)).await;
     let tgt_name = meta.cur_target.unwrap_or("auto");
-    crate::utils::cache::record_negative_cache_file(
-        &rctx.cfg.build.version_cache,
+    crate::utils::cache::record_negative_cache_in_temp_dir(
+        &rctx.cfg.build.temp_dir,
         meta.sname,
         &rctx.app.package,
         meta.cur_target,
@@ -917,8 +961,8 @@ async fn try_source_for_candidate(
     let t_start = std::time::Instant::now();
     info!("{}: checking source {sname}", rctx.id);
 
-    if crate::utils::cache::is_negative_cached_file(
-        &rctx.cfg.build.version_cache,
+    if crate::utils::cache::is_negative_cached_in_temp_dir(
+        &rctx.cfg.build.temp_dir,
         sname,
         &rctx.app.package,
         cur_target,
@@ -960,8 +1004,8 @@ async fn try_source_for_candidate(
                 sname,
                 "apkeep" | "apkmirror" | "uptodown" | "archive" | "aptoide"
             ) {
-                crate::utils::cache::record_negative_cache_file(
-                    &rctx.cfg.build.version_cache,
+                crate::utils::cache::record_negative_cache_in_temp_dir(
+                    &rctx.cfg.build.temp_dir,
                     sname,
                     &rctx.app.package,
                     cur_target,
@@ -992,6 +1036,18 @@ async fn try_source_for_candidate(
     };
 
     let r_url = resolved.url.clone();
+    let gh_prov = match (
+        resolved.upstream_repo.as_ref(),
+        resolved.upstream_tag.as_ref(),
+        resolved.asset_name.as_ref(),
+    ) {
+        (Some(repo), Some(tag), Some(asset_name)) => Some(GithubReleaseProvenance {
+            repo: repo.clone(),
+            tag: tag.clone(),
+            asset_name: asset_name.clone(),
+        }),
+        _ => None,
+    };
     let path = match src.fetch(ctx, &resolved, rctx.dest).await {
         Ok(p) => p,
         Err(e) => {
@@ -1012,7 +1068,7 @@ async fn try_source_for_candidate(
         cur_target,
         dur: t_start.elapsed().as_millis() as u64,
     };
-    verify_and_record_source_apk(ctx, rctx, &meta, r_url, path).await
+    verify_and_record_source_apk(ctx, rctx, &meta, r_url, gh_prov, path).await
 }
 
 async fn validate_and_finalize_fetched_apk(
@@ -1043,6 +1099,7 @@ async fn validate_and_finalize_fetched_apk(
         let _ = tokio::fs::remove_file(rctx.dest).await;
         let _ = tokio::fs::remove_file(format!("{}.version", rctx.dest)).await;
         let _ = tokio::fs::remove_file(format!("{}.strategy", rctx.dest)).await;
+        let _ = tokio::fs::remove_file(gh_meta_sidecar_path(rctx.dest)).await;
         Err(anyhow::Error::new(FetchApkError {
             message,
             attempts: finalize_attempts(
@@ -1099,6 +1156,8 @@ async fn validate_and_finalize_fetched_apk(
         &format!("Writing strategy sidecar for {}", rctx.dest),
     );
 
+    let github_provenance = crate::utils::lock_unpoisoned(rctx.github_provenance).clone();
+    save_gh_provenance_sidecar(rctx.dest, github_provenance.as_ref()).await;
     Ok(FetchApkSuccess {
         path: result_path,
         final_version: final_ver,
@@ -1109,6 +1168,7 @@ async fn validate_and_finalize_fetched_apk(
         warnings,
         requested_version: rctx.target_ver.map(str::to_string),
         candidates_tried: crate::utils::lock_unpoisoned(rctx.candidates_tried).clone(),
+        github_provenance,
     })
 }
 
@@ -1163,6 +1223,7 @@ async fn resolve_setup_and_check_cache(
             tokio::fs::write(format!("{cached_path}.strategy"), &strategy_str).await,
             &format!("Writing strategy sidecar for {cached_path}"),
         );
+        let github_provenance = load_gh_provenance_sidecar(&cached_path);
         return Ok((
             Some(FetchApkSuccess {
                 path: cached_path,
@@ -1171,6 +1232,7 @@ async fn resolve_setup_and_check_cache(
                 warnings: vec![],
                 requested_version: target_ver.clone(),
                 candidates_tried: target_ver.clone().map(|v| vec![v]).unwrap_or_default(),
+                github_provenance,
             }),
             patch_supported_versions,
             target_ver,
@@ -1309,6 +1371,8 @@ pub async fn fetch_apk(
     let shared_attempts: SharedAttempts = Arc::new(std::sync::Mutex::new(all_attempts));
     let candidates_tried: Arc<std::sync::Mutex<Vec<String>>> =
         Arc::new(std::sync::Mutex::new(Vec::new()));
+    let github_provenance: Arc<std::sync::Mutex<Option<GithubReleaseProvenance>>> =
+        Arc::new(std::sync::Mutex::new(None));
     let rctx = FetchRunCtx {
         cfg,
         id,
@@ -1325,6 +1389,7 @@ pub async fn fetch_apk(
         effective_registry: &effective_registry,
         shared_attempts: &shared_attempts,
         candidates_tried: &candidates_tried,
+        github_provenance: &github_provenance,
     };
 
     let raw_candidates: Vec<Option<String>> = if candidate_versions.is_empty() {
@@ -1353,39 +1418,269 @@ pub async fn fetch_apk(
     validate_and_finalize_fetched_apk(&rctx, result_path, warnings).await
 }
 
-async fn resolve_github_asset_url(
+fn extract_github_tag_from_url(url: &str) -> Option<String> {
+    let (_, after_tags) = url.split_once("/releases/tags/")?;
+    let tag = after_tags.split(['/', '?', '#']).next()?.trim();
+    (!tag.is_empty()).then(|| tag.to_string())
+}
+
+fn select_github_apk_asset<'a>(
+    release: &'a crate::utils::github::GhRelease,
+    arch: &str,
+    exclude_patterns: &[String],
+) -> Option<&'a crate::utils::github::GhAsset> {
+    let arch_lower = arch.to_ascii_lowercase();
+    release
+        .assets
+        .iter()
+        .filter(|a| {
+            let single = crate::utils::github::GhRelease {
+                tag_name: release.tag_name.clone(),
+                target_commitish: release.target_commitish.clone(),
+                prerelease: release.prerelease,
+                assets: vec![crate::utils::github::GhAsset {
+                    name: a.name.to_ascii_lowercase(),
+                    browser_download_url: a.browser_download_url.clone(),
+                }],
+            };
+            !exclude_patterns.iter().any(|pat| a.name.contains(pat))
+                && crate::utils::github::pick_asset(&single, "*.apk").is_some()
+        })
+        .min_by_key(|a| {
+            let name_lower = a.name.to_ascii_lowercase();
+            if name_lower.contains(&arch_lower) {
+                0
+            } else if name_lower.contains("all") || name_lower.contains("universal") {
+                1
+            } else {
+                2
+            }
+        })
+}
+
+async fn resolve_github_asset_url_with_base(
     client: &Client,
+    api_base: Option<&str>,
     url: &str,
     arch: &str,
     exclude_patterns: &[String],
-) -> Result<String> {
+) -> Result<(String, Option<GithubReleaseProvenance>)> {
     static RE_GH: OnceLock<Regex> = OnceLock::new();
     let re = RE_GH.get_or_init(|| {
         Regex::new(r#"github\.com/([^/]+)/([^/]+)/releases"#).expect("valid github url regex")
     });
     if let Some(cap) = re.captures(url) {
         let slug = format!("{}/{}", &cap[1], &cap[2]);
-        let release = crate::utils::github::get_latest_release(client, &slug, None).await?;
-        let candidates: Vec<String> = release
-            .assets
-            .into_iter()
-            .filter(|a| {
-                a.name.ends_with(".apk") && !exclude_patterns.iter().any(|pat| a.name.contains(pat))
-            })
-            .map(|a| a.browser_download_url)
-            .collect();
-        if let Some(dl) = candidates.iter().find(|u| u.contains(arch)) {
-            return Ok(dl.clone());
-        }
-        if let Some(dl) = candidates
-            .iter()
-            .find(|u| u.contains("all") || u.contains("universal"))
-        {
-            return Ok(dl.clone());
-        }
-        if let Some(dl) = candidates.first() {
-            return Ok(dl.clone());
+        let tag = extract_github_tag_from_url(url);
+        let release = match api_base {
+            Some(base) => {
+                match crate::utils::github::fetch_release_for_branch_conditional_with_base(
+                    client,
+                    base,
+                    &slug,
+                    tag.as_deref(),
+                    None,
+                )
+                .await?
+                {
+                    crate::utils::github::ReleaseCheck::Modified { release, .. } => release,
+                    crate::utils::github::ReleaseCheck::NotModified => {
+                        anyhow::bail!("unexpected HTTP 304 Not Modified without If-None-Match")
+                    }
+                }
+            }
+            None => {
+                crate::utils::github::fetch_release_for_branch(client, &slug, tag.as_deref())
+                    .await?
+            }
+        };
+        if let Some(asset) = select_github_apk_asset(&release, arch, exclude_patterns) {
+            return Ok((
+                asset.browser_download_url.clone(),
+                Some(GithubReleaseProvenance {
+                    repo: slug,
+                    tag: release.tag_name.clone(),
+                    asset_name: asset.name.clone(),
+                }),
+            ));
         }
     }
-    Ok(url.to_string())
+    Ok((url.to_string(), None))
+}
+
+async fn resolve_github_asset_url(
+    client: &Client,
+    url: &str,
+    arch: &str,
+    exclude_patterns: &[String],
+) -> Result<(String, Option<GithubReleaseProvenance>)> {
+    resolve_github_asset_url_with_base(client, None, url, arch, exclude_patterns).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
+
+    async fn spawn_mock_gh_json(
+        routes: std::collections::HashMap<String, serde_json::Value>,
+    ) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+        let seen_clone = Arc::clone(&seen);
+        let routes = Arc::new(routes);
+        tokio::spawn(async move {
+            while let Ok((mut stream, _)) = listener.accept().await {
+                let routes = Arc::clone(&routes);
+                let seen = Arc::clone(&seen_clone);
+                tokio::spawn(async move {
+                    let mut buf = vec![0u8; 4096];
+                    let n = stream.read(&mut buf).await.unwrap_or(0);
+                    if n == 0 {
+                        return;
+                    }
+                    let req = String::from_utf8_lossy(&buf[..n]);
+                    let path = req
+                        .lines()
+                        .next()
+                        .unwrap_or("")
+                        .split_whitespace()
+                        .nth(1)
+                        .unwrap_or("");
+                    seen.lock().unwrap().push(path.to_string());
+                    let (status, reason, body) = match routes.get(path) {
+                        Some(v) => (200, "OK", v.to_string()),
+                        None => (
+                            404,
+                            "Not Found",
+                            serde_json::json!({"message": format!("unmocked {path}")}).to_string(),
+                        ),
+                    };
+                    let hdr = format!(
+                        "HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    );
+                    let _ = stream.write_all(hdr.as_bytes()).await;
+                    let _ = stream.write_all(body.as_bytes()).await;
+                });
+            }
+        });
+        (format!("http://{addr}"), seen)
+    }
+
+    #[tokio::test]
+    async fn resolve_github_asset_url_matches_name_not_url_and_honors_tag() {
+        let routes = std::collections::HashMap::from([
+            (
+                "/repos/install-org/small-app/releases/tags/v1.0-overall".to_string(),
+                serde_json::json!({
+                    "tag_name": "v1.0-overall",
+                    "target_commitish": "main",
+                    "prerelease": false,
+                    "assets": [
+                        {
+                            "name": "app-armeabi-v7a.apk",
+                            "browser_download_url": "https://github.com/install-org/small-app/releases/download/v1.0-overall/app-armeabi-v7a.apk"
+                        },
+                        {
+                            "name": "app-arm64-v8a.apk.asc",
+                            "browser_download_url": "https://github.com/install-org/small-app/releases/download/v1.0-overall/app-arm64-v8a.apk.asc"
+                        },
+                        {
+                            "name": "app-universal.apk",
+                            "browser_download_url": "https://github.com/install-org/small-app/releases/download/v1.0-overall/app-universal.apk"
+                        }
+                    ]
+                }),
+            ),
+            (
+                "/repos/install-org/small-app/releases/latest".to_string(),
+                serde_json::json!({
+                    "tag_name": "v2.0-overall",
+                    "target_commitish": "main",
+                    "prerelease": false,
+                    "assets": [
+                        {
+                            "name": "app-armeabi-v7a.apk",
+                            "browser_download_url": "https://github.com/install-org/small-app/releases/download/v2.0-overall/app-armeabi-v7a.apk"
+                        },
+                        {
+                            "name": "app-arm64-v8a.apk",
+                            "browser_download_url": "https://github.com/install-org/small-app/releases/download/v2.0-overall/app-arm64-v8a.apk"
+                        }
+                    ]
+                }),
+            ),
+        ]);
+        let (base, seen) = spawn_mock_gh_json(routes).await;
+        let client = Client::builder()
+            .user_agent("revancex-test")
+            .build()
+            .unwrap();
+
+        let (dl_univ, prov_tag) = resolve_github_asset_url_with_base(
+            &client,
+            Some(&base),
+            "https://github.com/install-org/small-app/releases/tags/v1.0-overall",
+            "arm64-v8a",
+            &[],
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            dl_univ,
+            "https://github.com/install-org/small-app/releases/download/v1.0-overall/app-universal.apk"
+        );
+        assert_eq!(
+            prov_tag,
+            Some(GithubReleaseProvenance {
+                repo: "install-org/small-app".to_string(),
+                tag: "v1.0-overall".to_string(),
+                asset_name: "app-universal.apk".to_string(),
+            })
+        );
+        assert_eq!(
+            seen.lock().unwrap().as_slice(),
+            &["/repos/install-org/small-app/releases/tags/v1.0-overall"]
+        );
+
+        let (dl_arm64, prov_latest) = resolve_github_asset_url_with_base(
+            &client,
+            Some(&base),
+            "https://github.com/install-org/small-app/releases/download/v1.0-overall/old.apk",
+            "arm64-v8a",
+            &[],
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            dl_arm64,
+            "https://github.com/install-org/small-app/releases/download/v2.0-overall/app-arm64-v8a.apk"
+        );
+        assert_eq!(prov_latest.unwrap().tag, "v2.0-overall");
+    }
+
+    #[tokio::test]
+    async fn gh_provenance_sidecar_survives_cache_hit_and_cleans_up_on_force() {
+        let dir = tempfile::tempdir().unwrap();
+        let apk_path = dir.path().join("microg-arm64-v8a-input.apk");
+        std::fs::write(&apk_path, vec![0u8; 1_100_000]).unwrap();
+        let apk_str = apk_path.to_string_lossy().to_string();
+
+        let prov = GithubReleaseProvenance {
+            repo: "MorpheApp/MicroG-RE".to_string(),
+            tag: "v5.10.0".to_string(),
+            asset_name: "microg.apk".to_string(),
+        };
+        save_gh_provenance_sidecar(&apk_str, Some(&prov)).await;
+        assert_eq!(load_gh_provenance_sidecar(&apk_str), Some(prov));
+
+        assert_eq!(
+            check_cached_input_apk("microg", &[&apk_str], None, true),
+            CacheCheckResult::Miss
+        );
+        assert!(!Path::new(&gh_meta_sidecar_path(&apk_str)).exists());
+    }
 }

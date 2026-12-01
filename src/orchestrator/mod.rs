@@ -85,12 +85,14 @@ pub async fn build_apps(
     let summary = scheduler::run_pipeline(
         cfg,
         &targets,
-        arch,
-        mode,
-        force,
-        output_dir,
-        Some(&tools_summary.patch_results),
-        shared_net,
+        &scheduler::PipelineOptions {
+            arch,
+            mode,
+            force,
+            output_dir,
+            patch_results: Some(&tools_summary.patch_results),
+            net: shared_net,
+        },
     )
     .await?;
     ui::end_phase();
@@ -102,7 +104,6 @@ pub async fn build_apps(
     Ok(summary)
 }
 
-/// Print the final one-block summary for a finished build.
 pub fn print_summary(cfg: &Config, summary: &BuildSummary) {
     let mut rows = Vec::new();
     for (id, rep) in &summary.reports {
@@ -146,8 +147,13 @@ pub fn print_summary(cfg: &Config, summary: &BuildSummary) {
     ui::summary(&rows, &summary.built);
 }
 
-pub async fn check_updates(cfg: &Config, json: bool) -> Result<()> {
-    discovery::check_updates(cfg, json).await
+pub async fn check_updates(
+    cfg: &Config,
+    json: bool,
+    out: Option<&str>,
+    check_apk_versions: bool,
+) -> Result<()> {
+    discovery::check_updates_with_out(cfg, json, out, check_apk_versions).await
 }
 
 pub async fn generate_matrix(cfg: &Config, apps_input: &str, arch: &str, mode: &str) -> Result<()> {

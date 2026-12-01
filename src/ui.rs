@@ -74,6 +74,14 @@ pub struct Row {
     pub status: Status,
 }
 
+pub struct UpdateRow {
+    pub app: String,
+    pub previous_version: String,
+    pub target_version: String,
+    pub patch_bundle: String,
+    pub reason: String,
+}
+
 struct Pending {
     ts: String,
     status: Status,
@@ -125,13 +133,15 @@ impl State {
         let mut secrets = Vec::new();
         for key in [
             "GITHUB_TOKEN",
+            "GH_TOKEN",
             "KEYSTORE_B64",
             "KEYSTORE_PASSWORD",
             "TG_TOKEN",
         ] {
             if let Ok(v) = std::env::var(key) {
-                if v.len() >= 6 {
-                    secrets.push(v);
+                let trimmed = v.trim();
+                if trimmed.len() >= 4 {
+                    secrets.push(trimmed.to_string());
                 }
             }
         }
@@ -262,6 +272,63 @@ pub fn render_table(rows: &[Row], unicode: bool) -> Vec<String> {
     let mut out = vec![fmt_row(header.to_vec())];
     for row in &cells {
         out.push(fmt_row(row.iter().map(|s| s.as_str()).collect()));
+    }
+    out
+}
+
+pub fn render_update_table(rows: &[UpdateRow]) -> Vec<String> {
+    let header = ["App", "Version", "Patch Bundle", "Reason"];
+    let cells: Vec<[String; 4]> = rows
+        .iter()
+        .map(|r| {
+            let prev = if r.previous_version.is_empty() {
+                "-"
+            } else {
+                r.previous_version.as_str()
+            };
+            let tgt = if r.target_version.is_empty() {
+                "-"
+            } else {
+                r.target_version.as_str()
+            };
+            let bundle = if r.patch_bundle.is_empty() {
+                "-".to_string()
+            } else {
+                r.patch_bundle.clone()
+            };
+            [
+                r.app.clone(),
+                format!("{prev} -> {tgt}"),
+                bundle,
+                r.reason.clone(),
+            ]
+        })
+        .collect();
+    let mut widths: [usize; 4] = header.map(|h| h.chars().count());
+    for row in &cells {
+        for (i, c) in row.iter().enumerate() {
+            widths[i] = widths[i].max(c.chars().count());
+        }
+    }
+    let fmt_row = |cols: [&str; 4]| -> String {
+        let mut line = String::from("  ");
+        for (i, c) in cols.iter().enumerate() {
+            let pad = widths[i].saturating_sub(c.chars().count());
+            line.push_str(c);
+            if i + 1 < cols.len() {
+                line.push_str(&" ".repeat(pad + 2));
+            }
+        }
+        line
+    };
+    let mut out = vec![fmt_row(header)];
+    for row in &cells {
+        out.push(fmt_row([
+            row[0].as_str(),
+            row[1].as_str(),
+            row[2].as_str(),
+            row[3].as_str(),
+        ]));
     }
     out
 }
@@ -397,8 +464,10 @@ pub fn init(verbose: bool) {
     s.verbose = s.console_level >= Level::DEBUG;
     // combined log is append-only; mark where this run starts
     let header = format!(
-        "===== revancex {} run {} =====\n",
+        "===== revancex {} ({} src:{}) run {} =====\n",
         env!("CARGO_PKG_VERSION"),
+        env!("REVANCEX_GIT_SHA"),
+        env!("REVANCEX_SOURCE_HASH"),
         chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
     );
     log_append(&s, "revancex", &header);
@@ -431,7 +500,11 @@ pub fn banner(fields: &[(&str, String)]) {
         return;
     }
     s.banner_done = true;
-    let mut text = format!("revancex {}", env!("CARGO_PKG_VERSION"));
+    let mut text = format!(
+        "revancex {} ({})",
+        env!("CARGO_PKG_VERSION"),
+        env!("REVANCEX_GIT_SHA")
+    );
     for (k, v) in fields {
         let _ = write!(text, "\n  {k:<9} {v}");
     }
@@ -686,6 +759,82 @@ pub fn summary(rows: &[Row], artifacts: &[String]) {
     }
 }
 
+pub fn update_summary(rows: &[UpdateRow], changed_sources: usize, unresolved_count: usize) {
+    let mut s = st();
+    close_group(&mut s);
+    flush_pending(&mut s);
+
+    if rows.is_empty() {
+        raw(
+            &mut s,
+            &format!(
+                "No updates detected ({changed_sources} source(s) changed, {unresolved_count} unresolved)."
+            ),
+        );
+    } else {
+        let mut text = String::from("Check Updates Summary");
+        for l in render_update_table(rows) {
+            let _ = write!(text, "\n{l}");
+        }
+        let _ = write!(
+            text,
+            "\n  Total: {} app(s) affected, {} source(s) changed, {} unresolved",
+            rows.len(),
+            changed_sources,
+            unresolved_count
+        );
+        raw(&mut s, &text);
+    }
+
+    if let Some(path) = std::env::var_os("GITHUB_STEP_SUMMARY") {
+        let mut md = String::from("### Check Updates Summary\n\n");
+        if rows.is_empty() {
+            let _ = writeln!(
+                md,
+                "No updates detected ({changed_sources} source(s) changed, {unresolved_count} unresolved)."
+            );
+        } else {
+            md.push_str("| App | Version | Patch Bundle | Reason |\n");
+            md.push_str("| --- | --- | --- | --- |\n");
+            for r in rows {
+                let prev = if r.previous_version.is_empty() {
+                    "-"
+                } else {
+                    r.previous_version.as_str()
+                };
+                let tgt = if r.target_version.is_empty() {
+                    "-"
+                } else {
+                    r.target_version.as_str()
+                };
+                let bundle = if r.patch_bundle.is_empty() {
+                    "-".to_string()
+                } else {
+                    format!("`{}`", r.patch_bundle)
+                };
+                let _ = writeln!(
+                    md,
+                    "| `{}` | {} -> {} | {} | {} |",
+                    r.app, prev, tgt, bundle, r.reason
+                );
+            }
+            let _ = writeln!(
+                md,
+                "\n**Total:** {} app(s) affected, {changed_sources} source(s) changed, {unresolved_count} unresolved",
+                rows.len()
+            );
+        }
+        let md = redact_with(&s.secrets, &md);
+        if let Ok(mut f) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+        {
+            let _ = f.write_all(md.as_bytes());
+        }
+    }
+}
+
 pub fn fatal(err: &anyhow::Error) {
     let mut s = st();
     close_group(&mut s);
@@ -889,5 +1038,20 @@ mod tests {
     fn hints_are_actionable() {
         assert!(hint_for("a: 0/5 patches applied").contains("patch"));
         assert!(hint_for("zzz").contains("log"));
+    }
+
+    #[test]
+    fn update_table_is_aligned() {
+        let rows = vec![UpdateRow {
+            app: "youtube".into(),
+            previous_version: "21.13.164".into(),
+            target_version: "21.14.100".into(),
+            patch_bundle: "anddea/revanced-patches/patches-4.4.0-dev.9.mpp".into(),
+            reason: "patch_bundle_updated".into(),
+        }];
+        let t = render_update_table(&rows);
+        assert_eq!(t.len(), 2);
+        assert!(t[1].contains("21.13.164 -> 21.14.100"));
+        assert!(t[1].contains("patch_bundle_updated"));
     }
 }

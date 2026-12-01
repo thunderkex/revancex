@@ -13,6 +13,7 @@ pub struct MorpheCliArgs {
     pub keystore: Option<(String, String, String)>,
 }
 
+#[cfg(test)]
 pub fn build_args(
     tools_dir: &str,
     repo_or_alias: &str,
@@ -21,31 +22,44 @@ pub fn build_args(
     output_apk: &str,
     plan: &PatchPlan,
 ) -> MorpheCliArgs {
+    build_args_with_branch(
+        tools_dir,
+        repo_or_alias,
+        None,
+        app,
+        input_apk,
+        output_apk,
+        plan,
+    )
+}
+
+pub fn build_args_with_branch(
+    tools_dir: &str,
+    repo_or_alias: &str,
+    source_branch: Option<&str>,
+    app: &AppConfig,
+    input_apk: &str,
+    output_apk: &str,
+    plan: &PatchPlan,
+) -> MorpheCliArgs {
     let cli_jar = format!("{tools_dir}/morphe-cli.jar");
-    let safe_name = repo_or_alias.replace('/', "_");
-    let target = app
+    let effective_branch = app
         .patches_version
         .as_deref()
-        .or(app.patch_branch.as_deref());
-    let versioned_mpp = target.map(|t| format!("{tools_dir}/patches_{safe_name}_{t}.mpp"));
-    let patches_mpp = format!("{tools_dir}/patches_{safe_name}.mpp");
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .or_else(|| {
+            app.patch_branch
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+        })
+        .or_else(|| source_branch.map(str::trim).filter(|s| !s.is_empty()));
+    let expected_mpp =
+        crate::utils::tools::mpp_bundle_path(tools_dir, repo_or_alias, effective_branch);
 
-    let patches_arg = if let Some(ref vmpp) = versioned_mpp {
-        if Path::new(vmpp).exists() {
-            vmpp.clone()
-        } else if Path::new(&patches_mpp).exists() {
-            patches_mpp
-        } else {
-            String::new()
-        }
-    } else if Path::new(&patches_mpp).exists() {
-        patches_mpp
-    } else {
-        String::new()
-    };
-
-    let patches_arg = if !patches_arg.is_empty() {
-        patches_arg
+    let patches_arg = if Path::new(&expected_mpp).exists() {
+        expected_mpp
     } else if repo_or_alias.contains('/') {
         format!("https://github.com/{repo_or_alias}")
     } else {

@@ -256,6 +256,14 @@ pub struct AppBuildReport {
     pub total_duration_ms: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub suggested_action: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_source_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_bundle_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_bundle_tag: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub patch_digest: Option<String>,
 }
 
 impl AppBuildReport {
@@ -299,6 +307,10 @@ impl AppBuildReport {
             integrity: None,
             total_duration_ms: 0,
             suggested_action: Some(action),
+            patch_source_key: None,
+            patch_bundle_id: None,
+            patch_bundle_tag: None,
+            patch_digest: None,
         }
     }
 }

@@ -19,3 +19,5 @@ logs*
 PHASE*
 BUILD_REPORT.json
 !keys/revanced.jks
+build/
+production_artifacts/

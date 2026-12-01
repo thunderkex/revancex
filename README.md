@@ -141,7 +141,7 @@ Global flags: `-v, --verbose`, `-c, --config-dir <dir>` (default `./config`).
 | `doctor` | Check Java, Android tools, bypass services, keystore, and config | `revancex doctor` |
 | `apps` | List configured apps, status, and package IDs | `revancex apps [--json]` |
 | `download-tools` | Download patcher JARs and patch bundles | `revancex download-tools [--apps youtube]` |
-| `check-updates` | Poll upstream sources for app and patch updates | `revancex check-updates [--json]` |
+| `check-updates` | Read-only concurrent GitHub release poll with asset verification and selective `.mpp` metadata version resolution (never mutates `config/version_cache.json`) | `revancex check-updates [--json] [--out <path>] [--check-apk-versions]` |
 | `build` | Fetch, verify, patch, sign APKs, and write `BUILD_REPORT.json` / `.md` | `revancex build --apps youtube --arch arm64-v8a` |
 | `module` | Package APKs into single or bundle Magisk/KernelSU/APatch modules | `revancex module --bundle --apps core` |
 | `test` | Run static DEX/manifest checks or ADB device smoke tests | `revancex test --apps all` |
@@ -152,6 +152,7 @@ Global flags: `-v, --verbose`, `-c, --config-dir <dir>` (default `./config`).
 | `patches` | List included, excluded, and auto-disabled patches for an app | `revancex patches youtube [--mode root\|nonroot]` |
 | `keystore` | Inspect resolved signing keystore details | `revancex keystore --info` |
 | `report` | Enforce failure thresholds on `BUILD_REPORT.json` in CI | `revancex report check ./output/BUILD_REPORT.json` |
+| `record-build-state` | Commit ground-truth post-build state to `config/version_cache.json` only for succeeded apps | `revancex record-build-state --report output/BUILD_REPORT.json --registry config/releases_registry.json [--test-report output/TEST_REPORT.json] [--cache config/version_cache.json]` |
 | `sources` | Probe and benchmark configured APK sources | `revancex sources probe youtube` |
 | `gen-apps-json` | Generate `docs/apps.json` from the release registry | `revancex gen-apps-json` |
 | `generate-matrix` | Generate CI build matrix JSON for GitHub Actions | `revancex generate-matrix` |
@@ -197,8 +198,8 @@ Each root module zip (`revancex-bundle-<category>.zip`) is compatible with Magis
 
 Fork or push to `extended` to run the automated pipelines:
 
-- `check-updates.yml` — Polls upstream patch releases every 23 hours and triggers builds on changes.
-- `auto-build.yml` / `build-and-release.yml` — Builds APKs and modules, runs smoke tests, and publishes GitHub Releases.
+- `check-updates.yml` — Runs read-only `revancex check-updates --json --out build/logs/check-updates.json` (`contents: read`) every 23 hours using concurrent GitHub release polling with asset verification and selective `.mpp` metadata inspection (never mutating `config/version_cache.json`), triggering builds for changed apps.
+- `auto-build.yml` / `build-and-release.yml` — Builds APKs and modules, runs smoke tests, publishes GitHub Releases, syncs `config/releases_registry.json` / `README.md` / `docs/apps.json`, and runs `revancex record-build-state` on `auto` builds to commit `config/version_cache.json` state for succeeded apps only.
 - `custom-build.yml` — Handles custom bundle requests from the Web Catalogue or `workflow_dispatch`.
 - `update-pages.yml` — Syncs `config/releases_registry.json`, `README.md`, and `docs/apps.json`.
 - `ci.yml` & `release-cli.yml` — Runs `cargo fmt`, `cargo clippy`, tests, and builds Linux/Windows CLI binaries.

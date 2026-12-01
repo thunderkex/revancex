@@ -29,8 +29,9 @@ runs:
         INPUT_TAG: ${{ inputs.tag }}
         FORCE_BUILD: ${{ inputs.force_build }}
         GITHUB_REPO: ${{ github.repository }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
       run: |
-        mkdir -p bin
+        mkdir -p bin build/logs
         CARGO_VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
         TARGET_TAG="$INPUT_TAG"
         if [ -z "$TARGET_TAG" ]; then
@@ -38,16 +39,16 @@ runs:
         fi
 
         CLI_URL="https://github.com/${GITHUB_REPO}/releases/download/${TARGET_TAG}/revancex-linux-x86_64.tar.gz"
-
         export CARGO_TERM_COLOR=always CARGO_TERM_PROGRESS_WHEN=never
-        mkdir -p build/logs bin
 
         if [ -f scripts/ci-log.sh ]; then
           source scripts/ci-log.sh
         fi
 
         DOWNLOADED=false
+        REBUILD_REASON="not found in release assets"
         if [ "$FORCE_BUILD" = "true" ]; then
+          REBUILD_REASON="force_build=true"
           if type step_skip >/dev/null 2>&1; then
             step_skip "Download pre-built CLI (${TARGET_TAG})" "force_build=true"
           else
@@ -55,7 +56,7 @@ runs:
           fi
         else
           if type step_run >/dev/null 2>&1; then
-            if step_run "Download pre-built CLI (${TARGET_TAG})" bash -c "curl -sSLf \"$CLI_URL\" | tar -xz -C bin/"; then
+            if CLI_URL="$CLI_URL" step_run "Download pre-built CLI (${TARGET_TAG})" bash -c 'curl -sSLf "$CLI_URL" | tar -xz -C bin/'; then
               DOWNLOADED=true
             else
               step_skip "Download pre-built CLI (${TARGET_TAG})" "not found in release assets"
@@ -67,8 +68,20 @@ runs:
           fi
         fi
 
+        if [ "$DOWNLOADED" = "true" ] && [ -z "$INPUT_TAG" ] && [ -f scripts/verify_cli_binary.py ]; then
+          chmod +x bin/revancex*
+          if ! python3 scripts/verify_cli_binary.py bin/revancex; then
+            REBUILD_REASON="pre-built release binary for ${TARGET_TAG} is older than checked-out source"
+            if type step_skip >/dev/null 2>&1; then
+              step_skip "Verify pre-built CLI (${TARGET_TAG})" "stale vs checked-out source; rebuilding"
+            fi
+            rm -f bin/revancex*
+            DOWNLOADED=false
+          fi
+        fi
+
         if [ "$DOWNLOADED" = "false" ]; then
-          echo "::warning title=CLI built from source::No pre-built CLI release for ${TARGET_TAG}; building from source."
+          echo "::warning title=CLI built from source::Building revancex CLI from checked-out source (${REBUILD_REASON})."
           echo "cli_source=built from source" >> "$GITHUB_OUTPUT"
           echo "CLI_SOURCE=built from source" >> "$GITHUB_ENV"
           if ! command -v cargo >/dev/null 2>&1; then
@@ -87,4 +100,9 @@ runs:
         fi
 
         chmod +x bin/revancex*
+        if [ -z "$INPUT_TAG" ] && [ -f scripts/verify_cli_binary.py ]; then
+          python3 scripts/verify_cli_binary.py bin/revancex
+        else
+          bin/revancex --version
+        fi
         echo "$PWD/bin" >> "$GITHUB_PATH"

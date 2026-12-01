@@ -929,51 +929,140 @@ fn test_apps_json_enrichment_from_reports() {
     assert_eq!(adguard_payload["path"].as_str(), Some("apks/adguard.apk"));
 }
 
-#[test]
-fn test_check_updates_independent_branches_per_app() {
-    use crate::orchestrator::discovery::detect_changed_apps_from_tags;
+#[tokio::test]
+async fn test_check_updates_independent_branches_per_app() {
+    use crate::orchestrator::discovery::{collect_release_targets, evaluate_updates_with_options};
     use std::collections::HashMap;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::TcpListener;
 
-    let mut pairs: HashMap<(String, String, Option<String>), Vec<String>> = HashMap::new();
-    pairs.insert(
-        (
-            "mysource".to_string(),
-            "org/patches".to_string(),
-            Some("main".to_string()),
-        ),
-        vec!["app_stable".to_string()],
+    let tmp = tempfile::tempdir().unwrap();
+    let cfg_dir = tmp.path().join("config");
+    std::fs::create_dir_all(&cfg_dir).unwrap();
+    let cache_path = tmp.path().join("version_cache.json");
+    std::fs::write(
+        &cache_path,
+        r#"{
+  "patch_source_tags": {
+    "mysource@main": "org/patches/patches-1.0.0.mpp",
+    "mysource@dev": "org/patches/patches-2.0.0.mpp"
+  },
+  "app_versions": {
+    "app_stable": "1.0.0",
+    "app_dev": "2.0.0"
+  }
+}
+"#,
+    )
+    .unwrap();
+
+    let mut cfg = config::load_config("./config").expect("Failed to load config");
+    cfg.apps.clear();
+    cfg.patch_sources.clear();
+    cfg.paths.config_dir = cfg_dir;
+    cfg.build.version_cache = cache_path.to_string_lossy().to_string();
+    cfg.build.tools_dir = tmp.path().join("tools").to_string_lossy().to_string();
+    cfg.patch_sources.insert(
+        "mysource".to_string(),
+        config::patches::PatchSourceEntry {
+            repo: "org/patches".to_string(),
+            asset_pattern: "*.mpp".to_string(),
+            branch: Some("main".to_string()),
+            version: None,
+            description: None,
+            provider: "github".to_string(),
+        },
     );
-    pairs.insert(
-        (
-            "mysource".to_string(),
-            "org/patches".to_string(),
-            Some("dev".to_string()),
-        ),
-        vec!["app_dev".to_string()],
+    cfg.apps.insert(
+        "app_stable".to_string(),
+        config::AppConfig {
+            enabled: true,
+            package: "com.example.stable".to_string(),
+            patch_source: "mysource".to_string(),
+            patch_branch: Some("main".to_string()),
+            ..Default::default()
+        },
+    );
+    cfg.apps.insert(
+        "app_dev".to_string(),
+        config::AppConfig {
+            enabled: true,
+            package: "com.example.dev".to_string(),
+            patch_source: "mysource".to_string(),
+            patch_branch: Some("dev".to_string()),
+            ..Default::default()
+        },
     );
 
-    let mut cached_tags: HashMap<String, String> = HashMap::new();
-    cached_tags.insert("mysource@main".to_string(), "v1.0.0".to_string());
-    cached_tags.insert("mysource@dev".to_string(), "v2.0.0".to_string());
+    let targets = collect_release_targets(&cfg);
+    assert_eq!(targets.len(), 2, "main and dev must stay distinct targets");
 
-    let mut latest_tags: HashMap<(String, Option<String>), String> = HashMap::new();
-    latest_tags.insert(
-        ("mysource".to_string(), Some("main".to_string())),
-        "v1.0.0".to_string(),
+    let mut routes = HashMap::new();
+    routes.insert(
+        "/repos/org/patches/releases?per_page=30".to_string(),
+        serde_json::json!([{
+            "tag_name": "v1.0.0",
+            "target_commitish": "main",
+            "prerelease": false,
+            "assets": [{ "name": "patches-1.0.0.mpp", "browser_download_url": "https://invalid/1.mpp" }]
+        }]),
     );
-    latest_tags.insert(
-        ("mysource".to_string(), Some("dev".to_string())),
-        "v2.1.0".to_string(),
+    routes.insert(
+        "/repos/org/patches/releases?per_page=15".to_string(),
+        serde_json::json!([{
+            "tag_name": "v2.1.0",
+            "target_commitish": "dev",
+            "prerelease": true,
+            "assets": []
+        }]),
     );
 
-    let (changed_sources, changed_apps, updated_cache) =
-        detect_changed_apps_from_tags(&pairs, &cached_tags, &latest_tags);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let routes = std::sync::Arc::new(routes);
+    tokio::spawn(async move {
+        while let Ok((mut stream, _)) = listener.accept().await {
+            let routes = std::sync::Arc::clone(&routes);
+            tokio::spawn(async move {
+                let mut buf = vec![0u8; 4096];
+                let n = stream.read(&mut buf).await.unwrap_or(0);
+                if n == 0 {
+                    return;
+                }
+                let req = String::from_utf8_lossy(&buf[..n]);
+                let path = req
+                    .lines()
+                    .next()
+                    .unwrap_or("")
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap_or("");
+                let (status, body) = match routes.get(path) {
+                    Some(v) => (200, v.to_string()),
+                    None => (404, r#"{"message":"not found"}"#.to_string()),
+                };
+                let hdr = format!(
+                    "HTTP/1.1 {status} OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(hdr.as_bytes()).await;
+                let _ = stream.write_all(body.as_bytes()).await;
+            });
+        }
+    });
 
-    assert_eq!(changed_sources, vec!["mysource".to_string()]);
-    assert_eq!(changed_apps, vec!["app_dev".to_string()]);
-    assert!(!changed_apps.contains(&"app_stable".to_string()));
-    assert_eq!(updated_cache.get("mysource@dev").unwrap(), "v2.1.0");
-    assert_eq!(updated_cache.get("mysource@main").unwrap(), "v1.0.0");
+    let client = reqwest::Client::builder()
+        .user_agent("revancex-test")
+        .build()
+        .unwrap();
+    let api_base = format!("http://{addr}");
+    let report = evaluate_updates_with_options(&cfg, &client, &client, Some(&api_base), false)
+        .await
+        .expect("evaluate_updates_with_options");
+
+    assert!(!report.changed_apps.contains(&"app_stable".to_string()));
+    assert!(report.unresolved_apps.contains_key("app_dev"));
+    assert!(!report.unresolved_apps.contains_key("app_stable"));
 }
 
 #[test]
@@ -2937,9 +3026,13 @@ fn test_circuit_breaker_not_found_does_not_trip() {
 
 #[test]
 fn test_negative_cache_roundtrip() {
-    use crate::utils::cache::{is_negative_cached, record_negative_cache, VersionCache};
+    use crate::utils::cache::{
+        is_negative_cached, is_negative_cached_in_temp_dir, negative_cache_path,
+        record_negative_cache, record_negative_cache_in_temp_dir, save_version_cache,
+        NegativeCache, VersionCache,
+    };
 
-    let mut cache = VersionCache::default();
+    let mut cache = NegativeCache::default();
     assert!(!is_negative_cached(
         &cache,
         "apkmirror",
@@ -2965,6 +3058,44 @@ fn test_negative_cache_roundtrip() {
         "com.reddit.frontpage",
         Some("2026.42.0")
     ));
+
+    let dir = tempfile::tempdir().unwrap();
+    let temp_dir = dir.path().join("tmp");
+    assert!(!is_negative_cached_in_temp_dir(
+        &temp_dir,
+        "apkmirror",
+        "com.reddit.frontpage",
+        Some("2026.43.0")
+    ));
+    record_negative_cache_in_temp_dir(
+        &temp_dir,
+        "apkmirror",
+        "com.reddit.frontpage",
+        Some("2026.43.0"),
+    );
+    assert!(negative_cache_path(&temp_dir).exists());
+    assert!(is_negative_cached_in_temp_dir(
+        &temp_dir,
+        "apkmirror",
+        "com.reddit.frontpage",
+        Some("2026.43.0")
+    ));
+    assert!(!is_negative_cached_in_temp_dir(
+        &temp_dir,
+        "apkmirror",
+        "com.reddit.frontpage",
+        Some("2026.42.0")
+    ));
+
+    let version_cache_path = dir.path().join("version_cache.json");
+    let mut vc = VersionCache::default();
+    vc.patch_source_tags
+        .insert("anddea@dev".to_string(), "v4.4.0-dev.9".to_string());
+    vc.app_versions
+        .insert("youtube".to_string(), "21.13.164".to_string());
+    save_version_cache(&version_cache_path, &vc);
+    let serialized = std::fs::read_to_string(&version_cache_path).unwrap();
+    assert!(!serialized.contains("negative_cache"));
 }
 
 #[test]
@@ -3633,54 +3764,62 @@ fn test_static_smoke_test_ignores_root_payload_and_stage_in_tmp() {
 }
 
 #[test]
-fn test_apps_affected_by_files_only_relevant() {
-    use crate::orchestrator::discovery::apps_affected_by_files;
-    let all = vec![
-        (
-            "youtube".to_string(),
-            "com.google.android.youtube".to_string(),
-        ),
-        ("reddit".to_string(), "com.reddit.frontpage".to_string()),
-    ];
-    let f = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-    assert_eq!(
-        apps_affected_by_files(&all, &all, &f(&["patches/src/youtube/ads/Ads.kt"])),
-        vec!["youtube".to_string()]
-    );
-    assert!(apps_affected_by_files(&all, &all, &f(&["README.md", ".github/x.yml"])).is_empty());
-    assert_eq!(
-        apps_affected_by_files(&all, &all, &f(&["extensions/shared/Utils.java"])).len(),
-        2
-    );
-    assert!(apps_affected_by_files(
-        &all,
-        &all,
-        &f(&["patches/src/main/kotlin/app/revanced/patches/tiktok/ads/Ads.kt"])
-    )
-    .is_empty());
-    let yt = vec![
-        (
-            "youtube".to_string(),
-            "com.google.android.youtube".to_string(),
-        ),
-        (
-            "youtube-music".to_string(),
-            "com.google.android.apps.youtube.music".to_string(),
-        ),
-    ];
-    assert_eq!(
-        apps_affected_by_files(&yt, &yt, &f(&["patches/youtube/music/Ads.kt"])),
-        vec!["youtube-music".to_string()]
-    );
-    let rush = vec![
-        ("adguard".to_string(), "com.adguard.android".to_string()),
-        (
-            "serverauditor".to_string(),
-            "com.server.auditor.ssh.client".to_string(),
-        ),
-    ];
-    assert_eq!(
-        apps_affected_by_files(&rush, &rush, &f(&["patches/shared/HttpClient.kt"])).len(),
-        2
-    );
+fn test_check_updates_report_json_contract_and_summary_table() {
+    use crate::orchestrator::discovery::{
+        AffectedAppDetail, ChangedSource, CheckUpdatesReport, SkipReason, VersionConflictEntry,
+    };
+
+    let report = CheckUpdatesReport {
+        has_updates: true,
+        changed_apps: vec!["youtube".to_string()],
+        changed_sources: vec![ChangedSource {
+            source: "anddea".to_string(),
+            repo: "anddea/revanced-patches".to_string(),
+            branch: Some("dev".to_string()),
+            previous_bundle: "anddea/revanced-patches/patches-4.4.0-dev.8.mpp".to_string(),
+            latest_bundle: "anddea/revanced-patches/patches-4.4.0-dev.9.mpp".to_string(),
+            tag: "v4.4.0-dev.9".to_string(),
+        }],
+        affected_details: vec![AffectedAppDetail {
+            app: "youtube".to_string(),
+            package: "com.google.android.youtube".to_string(),
+            reason: "patch_bundle_updated".to_string(),
+            previous_version: Some("21.13.164".to_string()),
+            target_version: Some("21.14.100".to_string()),
+            patch_bundle: Some("anddea/revanced-patches/patches-4.4.0-dev.9.mpp".to_string()),
+        }],
+        version_conflicts: vec![VersionConflictEntry {
+            app: "conflicted".to_string(),
+            package: "com.conflict".to_string(),
+            conflicts: vec![("PatchA".to_string(), vec!["1.0".to_string()])],
+            fallback_candidate: Some("1.0".to_string()),
+        }],
+        unresolved_apps: [(
+            "pending".to_string(),
+            SkipReason::ReleaseAssetPending {
+                repo: "org/repo".to_string(),
+                tag: "v1.0.0".to_string(),
+                pattern: "*.mpp".to_string(),
+            },
+        )]
+        .into_iter()
+        .collect(),
+    };
+
+    let v: serde_json::Value =
+        serde_json::from_str(&serde_json::to_string_pretty(&report).unwrap()).unwrap();
+    for key in [
+        "has_updates",
+        "changed_apps",
+        "changed_sources",
+        "affected_details",
+        "version_conflicts",
+        "unresolved_apps",
+    ] {
+        assert!(v.get(key).is_some(), "missing key {key} in JSON contract");
+    }
+    assert_eq!(v["has_updates"], true);
+    assert_eq!(v["changed_apps"][0], "youtube");
+    assert_eq!(v["affected_details"][0]["target_version"], "21.14.100");
+    assert_eq!(v["changed_sources"][0]["branch"], "dev");
 }

@@ -1,9 +1,18 @@
 use clap::{Parser, Subcommand};
 
+const CLI_VERSION_LONG: &str = concat!(
+    env!("CARGO_PKG_VERSION"),
+    " (",
+    env!("REVANCEX_GIT_SHA"),
+    " src:",
+    env!("REVANCEX_SOURCE_HASH"),
+    ")"
+);
+
 #[derive(Parser)]
 #[command(
     name = "revancex",
-    version,
+    version = CLI_VERSION_LONG,
     about = "Modern patcher with dynamic configuration",
     long_about = None
 )]
@@ -80,9 +89,46 @@ pub enum Commands {
         release_tag: Option<String>,
     },
 
+    /// Check upstream GitHub releases and patch metadata for updates (read-only).
+    ///
+    /// Concurrently polls configured GitHub releases with asset verification and
+    /// inspects changed `.mpp` bundles via `morphe-cli` metadata to identify
+    /// affected apps and target versions. Never mutates `config/version_cache.json`.
     CheckUpdates {
+        /// Print the JSON update report to stdout
         #[arg(short, long)]
         json: bool,
+
+        /// Write the JSON update report to the given file path
+        #[arg(short, long)]
+        out: Option<String>,
+
+        /// Evaluate bundles and probe upstream APK versions even when bundle tags match
+        #[arg(long)]
+        check_apk_versions: bool,
+    },
+
+    /// Commit post-build ground-truth state to `version_cache.json` for succeeded apps.
+    ///
+    /// Reads `BUILD_REPORT.json` (and optional `TEST_REPORT.json`), backfills missing
+    /// versions from `releases_registry.json`, and advances cached app versions,
+    /// bundle IDs, and patch digests only for apps that built and tested without failure.
+    RecordBuildState {
+        /// Path to `BUILD_REPORT.json` produced by `revancex build`
+        #[arg(long, default_value = "output/BUILD_REPORT.json")]
+        report: std::path::PathBuf,
+
+        /// Path to `releases_registry.json` for version backfill
+        #[arg(long, default_value = "config/releases_registry.json")]
+        registry: std::path::PathBuf,
+
+        /// Optional `TEST_REPORT.json`; apps marked failed are excluded from state updates
+        #[arg(long)]
+        test_report: Option<std::path::PathBuf>,
+
+        /// Version cache path override (defaults to `build.version_cache` in config)
+        #[arg(long)]
+        cache: Option<std::path::PathBuf>,
     },
 
     GenerateMatrix {
@@ -239,5 +285,27 @@ mod tests {
     #[test]
     fn verify_cli() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn record_build_state_defaults() {
+        let cli = Cli::try_parse_from(["revancex", "record-build-state"]).unwrap();
+        match cli.command {
+            Commands::RecordBuildState {
+                report,
+                registry,
+                test_report,
+                cache,
+            } => {
+                assert_eq!(report, std::path::PathBuf::from("output/BUILD_REPORT.json"));
+                assert_eq!(
+                    registry,
+                    std::path::PathBuf::from("config/releases_registry.json")
+                );
+                assert!(test_report.is_none());
+                assert!(cache.is_none());
+            }
+            _ => panic!("expected RecordBuildState"),
+        }
     }
 }

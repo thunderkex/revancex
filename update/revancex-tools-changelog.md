@@ -1,9 +1,9 @@
 # ReVanceX Tools Bundle (`revancex-tools`)
 
-- **Release Tag**: `auto-v1.2.0-2026.11.30-b199`
-- **Version Code**: `2026113001`
-- **Updated**: 2026-11-30T03:51:57Z
-- **Download**: [revancex-bundle-tools.zip](https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.30-b199/revancex-bundle-tools.zip)
+- **Release Tag**: `auto-v1.2.0-2026.12.01-b201`
+- **Version Code**: `2026120101`
+- **Updated**: 2026-12-01T11:30:25Z
+- **Download**: [revancex-bundle-tools.zip](https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/revancex-bundle-tools.zip)
 - **Upstream Patch Sources**: `hxreborn/morphe-patches`
 
 ## Payload APKs & App Versions

@@ -1,26 +1,20 @@
 {
   "build_health": {
     "active_sources": [],
-    "built_at": "2026-12-01T11:30:25Z",
+    "built_at": "2026-12-02T17:58:59Z",
     "cli_version": "1.2.0",
     "pass_rate": 1.0,
-    "release_tag": "auto-v1.2.0-2026.12.01-b201"
+    "release_tag": "auto-v1.2.0-2026.12.02-b202"
   },
   "bundles": {
     "revancex-bundle-all.zip": {
       "filename": "revancex-bundle-all.zip",
       "payload": [
         {
-          "app": "facebook",
-          "package": "com.facebook.katana",
-          "path": "apks/facebook.apk",
-          "version": "588.0.0.42.55"
-        },
-        {
-          "app": "google_maps",
-          "package": "com.google.android.apps.maps",
-          "path": "apks/google_maps.apk",
-          "version": "26.44.06.1006895251"
+          "app": "gboard",
+          "package": "com.google.android.inputmethod.latin",
+          "path": "apks/gboard.apk",
+          "version": "18.5.4.993608717-release-arm64-v8a"
         },
         {
           "app": "moviebox",
@@ -32,27 +26,15 @@
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
           "path": "apks/proton_vpn.apk",
-          "version": "5.21.57.0"
-        },
-        {
-          "app": "stellarium",
-          "package": "com.noctuasoftware.stellarium_free",
-          "path": "apks/stellarium.apk",
-          "version": "1.16.10"
-        },
-        {
-          "app": "tiktok",
-          "package": "com.zhiliaoapp.musically",
-          "path": "apks/tiktok.apk",
-          "version": "48.0.4"
+          "version": "5.22.3.0"
         }
       ],
-      "sha256": "434f44495171dab1b760f64c5efa08dc743451ec955c0c2e257d2f5b45355288",
-      "size_bytes": 1365773581,
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/revancex-bundle-all.zip",
-      "version_code": 2026120101
+      "sha256": "9aab8eefb380e61dfec5590a357ea89f24976ca676f7f9b71bd60008e8226aed",
+      "size_bytes": 307757288,
+      "tag": "auto-v1.2.0-2026.12.02-b202",
+      "updated_at": "2026-12-02T17:58:59Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/revancex-bundle-all.zip",
+      "version_code": 2026120201
     },
     "revancex-bundle-core.zip": {
       "filename": "revancex-bundle-core.zip",
@@ -159,15 +141,15 @@
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
           "path": "apks/proton_vpn.apk",
-          "version": "5.21.57.0"
+          "version": "5.22.3.0"
         }
       ],
-      "sha256": "9e23e5304d32e11e6961726bf1ed4bd8c759b463f428a278524f52e79a45d926",
-      "size_bytes": 52402420,
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/revancex-bundle-tools.zip",
-      "version_code": 2026120101
+      "sha256": "791a3c2bb6869241bb71b72822b8196af1358b613138fc3a4ddaaf8b69d618d3",
+      "size_bytes": 50179590,
+      "tag": "auto-v1.2.0-2026.12.02-b202",
+      "updated_at": "2026-12-02T17:58:59Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/revancex-bundle-tools.zip",
+      "version_code": 2026120201
     }
   },
   "custom_bundles": {},
@@ -311,14 +293,14 @@
     "gboard": {
       "filename": "Gboard-18.5.4.993608717-release-arm64-v8a.apk",
       "optimization_mode": "full",
-      "sha256": "c60bfe4b43a41e950521a337771d0dce202bc369f46464ab38af1531aa48916c",
-      "size_bytes": 90127490,
+      "sha256": "faa48870306675a2c8e148690f66614182f37017f47bae59e74bcf054d82c6d2",
+      "size_bytes": 90229890,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.11.27-b196",
-      "updated_at": "2026-11-27T04:46:19Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.27-b196/Gboard-18.5.4.993608717-release-arm64-v8a.apk",
+      "tag": "auto-v1.2.0-2026.12.02-b202",
+      "updated_at": "2026-12-02T17:58:59Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/Gboard-18.5.4.993608717-release-arm64-v8a.apk",
       "validation_status": "warning",
       "version": "18.5.4.993608717-release-arm64-v8a"
     },
@@ -395,15 +377,15 @@
     "moviebox": {
       "filename": "Moviebox-4.0.04.1127.03.apk",
       "optimization_mode": "full",
-      "sha256": "d29d5695c2e39b9580a9e81e1beecb8100ab62bc4352efe7398ef00648994a7d",
+      "sha256": "06f0e6eaae30203ce3bdad9ce75054c6ba49113a81a380ab8db0b49f92f085b4",
       "size_bytes": 86121284,
       "supported_archs": [
         "arm64-v8a",
         "armeabi-v7a"
       ],
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/Moviebox-4.0.04.1127.03.apk",
+      "tag": "auto-v1.2.0-2026.12.02-b202",
+      "updated_at": "2026-12-02T17:58:59Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/Moviebox-4.0.04.1127.03.apk",
       "validation_status": "warning",
       "version": "4.0.04.1127.03"
     },
@@ -450,18 +432,18 @@
       "version": "6.196.0"
     },
     "proton_vpn": {
-      "filename": "Proton-VPN-5.21.57.0.apk",
+      "filename": "Proton-VPN-5.22.3.0.apk",
       "optimization_mode": "full",
-      "sha256": "af88d98e613212f7b51a386d1eed6110a9531010aa8018e9ea1ee6ac5e3d5dc0",
-      "size_bytes": 30114561,
+      "sha256": "39147321325024582c323f3a8cb2d9067cc5999969aa7a890abb52c22395ab99",
+      "size_bytes": 28624357,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/Proton-VPN-5.21.57.0.apk",
+      "tag": "auto-v1.2.0-2026.12.02-b202",
+      "updated_at": "2026-12-02T17:58:59Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/Proton-VPN-5.22.3.0.apk",
       "validation_status": "warning",
-      "version": "5.21.57.0"
+      "version": "5.22.3.0"
     },
     "pvz_free": {
       "filename": "Plants-vs-Zombies-3.19.0.apk",

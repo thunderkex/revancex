@@ -17,7 +17,7 @@
     "kveld9": "v1.32.1",
     "legendsciber": "v1.59.1",
     "loki": "v3.6.1",
-    "madush": "v0.7.4",
+    "madush": "madushas/morphe-patches-custom/patches-1.0.0.mpp",
     "newpiko@x-lite": "v3.11.1",
     "piko_ig_lite": "v0.7.0",
     "rushiranpise": "v1.23.1"
@@ -61,8 +61,9 @@
     "google_maps": "bearinmindcat/morphe-patches/patches-2.10.4.mpp",
     "microg": "MorpheApp/MicroG-RE/microg-7.4.0-icon-arm64-v8a.apk@7.4.0",
     "moviebox": "hxreborn/morphe-patches/patches-1.95.0.mpp",
-    "proton_vpn": "hxreborn/morphe-patches/patches-1.96.0.mpp",
+    "proton_vpn": "hxreborn/morphe-patches/patches-1.97.0.mpp",
     "stellarium": "BholeyKaBhakt/android-patches-xtra/patches-2.17.0.mpp",
+    "strava": "madushas/morphe-patches-custom/patches-1.0.0.mpp",
     "tiktok": "SysAdminDoc/HushFeed/patches-0.86.0.mpp"
   },
   "app_patch_digests": {
@@ -71,8 +72,9 @@
     "google_maps": "v1:ext=477249974e7f626e168aa1a9871aaf4a37127bf939b413e707ea8dca0b8fca8c:pkg=5cde6f310c14e43a81a053d36710fd0c4d8c6edc6d6739147b6b22f39b6f8996",
     "microg": "5587ec2b2fe8738ea92bd04a9e54588059d6e3558add0fe7e0c7e1c7ac908cc9",
     "moviebox": "v1:ext=3a12801b6c4e8d75ed66e808d3fc86d2eb9d849ca076d47d4f847443df52729d:pkg=2c0270fe37d618791bc3744c981f5fb465af2f13e506b02982341c67c9d3aae2",
-    "proton_vpn": "v1:ext=f5f77b2f0334465f705d665716414f481526afdf0fd5dfe221873c766d1a6c6c:pkg=44a48ae89b19dd78d9a1ee988615144f37dca354b4efc35d27feaa477e95f945",
+    "proton_vpn": "v1:ext=53c53751cad39817b522ecbeed41dabdc9063194281344433e0fc84608b28f18:pkg=ee2be776ed5564b0841fa476966f02c804b26d93b0aff97246cc3e7944ba5afd",
     "stellarium": "v1:ext=8d0b2aae7b2ecd9ef85d1b11d4971afb42e72d835d3485d43460dada1f94ec12:pkg=119dd1549281f65835e940fda40efbda1c7a989b6a828be9f2e8c828aeef6d07",
+    "strava": "v1:ext=476416bf8d1a45a4f222d7b90360c2850abdc292b537a8ff3f517ce664b38133:pkg=44713d40a5604d6e72aeacc03d60e8c29cf1e89e8b2955902c47a8b9ad0be75c",
     "tiktok": "v1:ext=fcbd4bc2a96aac23519be551c17479e1e8e648fc833c536888450926f371abe9:pkg=136382756d0a5b9ff02b1ae20ef3c60a3354ff10acf22d29d9e9fbc67cf5ebd9"
   }
 }

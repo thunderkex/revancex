@@ -1,9 +1,9 @@
 {
   "schema_version": "2.0.0",
   "build_health": {
-    "release_tag": "auto-v1.2.0-2026.12.04-b204",
+    "release_tag": "auto-v1.2.0-2026.12.07-b207",
     "cli_version": "1.2.0",
-    "built_at": "2026-12-04T11:26:12Z",
+    "built_at": "2026-12-07T04:01:42Z",
     "pass_rate": 1.0,
     "active_sources": [
       "BholeyKaBhakt/android-patches-xtra",
@@ -376,27 +376,27 @@
         "single": false,
         "bundle": true
       },
-      "version": "588.0.0.42.55",
-      "sha256": "4a64b18befff5ac00cf81fca7309ff9507de90a4ec5b97a10835822e93d47385",
-      "size_bytes": 153867392,
+      "version": "589.0.0.103.55",
+      "sha256": "445240c48ecb9ece30048208b71ccbbfbe5d22e208ce67ceb9a0908563a74430",
+      "size_bytes": 156412250,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/Facebook-588.0.0.42.55.apk",
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "release_tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Facebook-589.0.0.103.55.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
-          "filename": "Facebook-588.0.0.42.55.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/Facebook-588.0.0.42.55.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/Facebook-588.0.0.42.55.apk",
-          "tag": "auto-v1.2.0-2026.12.01-b201",
-          "release_tag": "auto-v1.2.0-2026.12.01-b201",
-          "updated_at": "2026-12-01T11:30:25Z",
+          "filename": "Facebook-589.0.0.103.55.apk",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Facebook-589.0.0.103.55.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Facebook-589.0.0.103.55.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "SysAdminDoc/Hushfacebook",
           "asset_pattern": "*.mpp",
-          "version": "588.0.0.42.55",
-          "sha256": "4a64b18befff5ac00cf81fca7309ff9507de90a4ec5b97a10835822e93d47385",
-          "size_bytes": 153867392,
+          "version": "589.0.0.103.55",
+          "sha256": "445240c48ecb9ece30048208b71ccbbfbe5d22e208ce67ceb9a0908563a74430",
+          "size_bytes": 156412250,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -754,27 +754,27 @@
         "single": false,
         "bundle": false
       },
-      "version": "7.4.0",
-      "sha256": "5587ec2b2fe8738ea92bd04a9e54588059d6e3558add0fe7e0c7e1c7ac908cc9",
-      "size_bytes": 45927168,
+      "version": "7.5.0",
+      "sha256": "088b0a320d2153f1d1076d7780db4ad02e899f6005b46b0105c8537e0b9565b6",
+      "size_bytes": 46188307,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/microg.apk",
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "release_tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
           "filename": "microg.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/microg.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/microg.apk",
-          "tag": "auto-v1.2.0-2026.12.01-b201",
-          "release_tag": "auto-v1.2.0-2026.12.01-b201",
-          "updated_at": "2026-12-01T11:30:25Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "MorpheApp/MicroG-RE",
           "asset_pattern": "*.apk",
-          "version": "7.4.0",
-          "sha256": "5587ec2b2fe8738ea92bd04a9e54588059d6e3558add0fe7e0c7e1c7ac908cc9",
-          "size_bytes": 45927168,
+          "version": "7.5.0",
+          "sha256": "088b0a320d2153f1d1076d7780db4ad02e899f6005b46b0105c8537e0b9565b6",
+          "size_bytes": 46188307,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1028,26 +1028,26 @@
         "bundle": true
       },
       "version": "5.22.3.0",
-      "sha256": "475b9ca5e1afae8cab2f2642eaa98f49c921c47487f34da784b95e217b923d66",
-      "size_bytes": 28714540,
+      "sha256": "db8faa35a3b1c54423613a03cc06a527b6d18c4aa498e0972554a4624c2647b8",
+      "size_bytes": 28730924,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/Proton-VPN-5.22.3.0.apk",
-      "tag": "auto-v1.2.0-2026.12.04-b204",
-      "release_tag": "auto-v1.2.0-2026.12.04-b204",
-      "updated_at": "2026-12-04T11:26:12Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
           "filename": "Proton-VPN-5.22.3.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/Proton-VPN-5.22.3.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/Proton-VPN-5.22.3.0.apk",
-          "tag": "auto-v1.2.0-2026.12.04-b204",
-          "release_tag": "auto-v1.2.0-2026.12.04-b204",
-          "updated_at": "2026-12-04T11:26:12Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Proton-VPN-5.22.3.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Proton-VPN-5.22.3.0.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "hxreborn/morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "5.22.3.0",
-          "sha256": "475b9ca5e1afae8cab2f2642eaa98f49c921c47487f34da784b95e217b923d66",
-          "size_bytes": 28714540,
+          "sha256": "db8faa35a3b1c54423613a03cc06a527b6d18c4aa498e0972554a4624c2647b8",
+          "size_bytes": 28730924,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1084,18 +1084,18 @@
       "sha256": "b619b891dd3aaba3007b101f65f5decc3c41e6efbbc76ceb1d2046748c6dc9ef",
       "size_bytes": 119500305,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.28-b197/Plants-vs-Zombies-3.19.0.apk",
-      "tag": "auto-v1.2.0-2026.11.28-b197",
-      "release_tag": "auto-v1.2.0-2026.11.28-b197",
-      "updated_at": "2026-11-28T04:28:00Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
           "filename": "Plants-vs-Zombies-3.19.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.28-b197/Plants-vs-Zombies-3.19.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.28-b197/Plants-vs-Zombies-3.19.0.apk",
-          "tag": "auto-v1.2.0-2026.11.28-b197",
-          "release_tag": "auto-v1.2.0-2026.11.28-b197",
-          "updated_at": "2026-11-28T04:28:00Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "byehi98/okish-morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "3.19.0",
@@ -1405,27 +1405,27 @@
         "single": false,
         "bundle": true
       },
-      "version": "455.0.0.55.72",
-      "sha256": "8f5c8bb99e729f64061b320b84163b99667112e0a2fd43fa3cc559ba4a6836f5",
-      "size_bytes": 162188818,
+      "version": "457.0.0.57.74",
+      "sha256": "115bf3eabbfaa1a5d4c55d63b4ccc6db60d4564d561cb1c3e15a1900559c3ad3",
+      "size_bytes": 168713169,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.1.0-2026.11.15-b180/Threads-455.0.0.55.72.apk",
-      "tag": "auto-v1.1.0-2026.11.15-b180",
-      "release_tag": "auto-v1.1.0-2026.11.15-b180",
-      "updated_at": "2026-11-15T02:21:44Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Threads-457.0.0.57.74.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
-          "filename": "Threads-455.0.0.55.72.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.1.0-2026.11.15-b180/Threads-455.0.0.55.72.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.1.0-2026.11.15-b180/Threads-455.0.0.55.72.apk",
-          "tag": "auto-v1.1.0-2026.11.15-b180",
-          "release_tag": "auto-v1.1.0-2026.11.15-b180",
-          "updated_at": "2026-11-15T02:21:44Z",
+          "filename": "Threads-457.0.0.57.74.apk",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Threads-457.0.0.57.74.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Threads-457.0.0.57.74.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "SysAdminDoc/HushThreads",
           "asset_pattern": "*.mpp",
-          "version": "455.0.0.55.72",
-          "sha256": "8f5c8bb99e729f64061b320b84163b99667112e0a2fd43fa3cc559ba4a6836f5",
-          "size_bytes": 162188818,
+          "version": "457.0.0.57.74",
+          "sha256": "115bf3eabbfaa1a5d4c55d63b4ccc6db60d4564d561cb1c3e15a1900559c3ad3",
+          "size_bytes": 168713169,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1460,27 +1460,27 @@
         "single": false,
         "bundle": true
       },
-      "version": "48.0.4",
-      "sha256": "001a6d321e38acb4ee9a51229159cfcc3ed97512824b34c900d63235d4f99edf",
-      "size_bytes": 267708629,
+      "version": "48.1.3",
+      "sha256": "b17123e3f833d5f6f6ce9fe20c063505ce842c7b2d4bd3120bc26e12f29d5ced",
+      "size_bytes": 272021930,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/TikTok-48.0.4.apk",
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "release_tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/TikTok-48.1.3.apk",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "releases": {
         "stock": {
-          "filename": "TikTok-48.0.4.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/TikTok-48.0.4.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/TikTok-48.0.4.apk",
-          "tag": "auto-v1.2.0-2026.12.01-b201",
-          "release_tag": "auto-v1.2.0-2026.12.01-b201",
-          "updated_at": "2026-12-01T11:30:25Z",
+          "filename": "TikTok-48.1.3.apk",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/TikTok-48.1.3.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/TikTok-48.1.3.apk",
+          "tag": "auto-v1.2.0-2026.12.07-b207",
+          "release_tag": "auto-v1.2.0-2026.12.07-b207",
+          "updated_at": "2026-12-07T04:01:42Z",
           "source_repo": "SysAdminDoc/HushFeed",
           "asset_pattern": "*.mpp",
-          "version": "48.0.4",
-          "sha256": "001a6d321e38acb4ee9a51229159cfcc3ed97512824b34c900d63235d4f99edf",
-          "size_bytes": 267708629,
+          "version": "48.1.3",
+          "sha256": "b17123e3f833d5f6f6ce9fe20c063505ce842c7b2d4bd3120bc26e12f29d5ced",
+          "size_bytes": 272021930,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1766,21 +1766,30 @@
       "source_repo": null,
       "asset_pattern": null,
       "sources": [
-        "hxreborn/morphe-patches",
-        "madushas/morphe-patches-custom"
+        "SysAdminDoc/HushFeed",
+        "SysAdminDoc/HushThreads",
+        "SysAdminDoc/Hushfacebook",
+        "byehi98/okish-morphe-patches",
+        "hxreborn/morphe-patches"
       ],
-      "sha256": "0ccac3f91a2f1751fca7ab966182972b7cf084822430aa976da890c9cab38b57",
-      "size_bytes": 243545751,
-      "release_tag": "auto-v1.2.0-2026.12.04-b204",
-      "tag": "auto-v1.2.0-2026.12.04-b204",
-      "updated_at": "2026-12-04T11:26:12Z",
+      "sha256": "1eb5c96d6da7737e55aa233922ff1ef2c1a9bff181c36ce538792279f5c532e3",
+      "size_bytes": 1278801937,
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/revancex-bundle-all.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/revancex-bundle-all.zip",
       "validation_status": "warning",
       "payload": [
+        {
+          "app": "facebook",
+          "package": "com.facebook.katana",
+          "version": "589.0.0.103.55",
+          "path": "apks/facebook.apk"
+        },
         {
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
@@ -1788,10 +1797,22 @@
           "path": "apks/proton_vpn.apk"
         },
         {
-          "app": "strava",
-          "package": "com.strava",
-          "version": "490.15",
-          "path": "apks/strava.apk"
+          "app": "pvz_free",
+          "package": "com.ea.game.pvzfree_row",
+          "version": "3.19.0",
+          "path": "apks/pvz_free.apk"
+        },
+        {
+          "app": "threads",
+          "package": "com.instagram.barcelona",
+          "version": "457.0.0.57.74",
+          "path": "apks/threads.apk"
+        },
+        {
+          "app": "tiktok",
+          "package": "com.zhiliaoapp.musically",
+          "version": "48.1.3",
+          "path": "apks/tiktok.apk"
         }
       ]
     },
@@ -1923,30 +1944,37 @@
       "asset_pattern": null,
       "sources": [
         "SysAdminDoc/HushFeed",
+        "SysAdminDoc/HushThreads",
         "SysAdminDoc/Hushfacebook"
       ],
-      "sha256": "1ecb7672d17e3024186e9c2d18787239e81d0e717ee541c8e8f9cc8c622676db",
-      "size_bytes": 752737275,
-      "release_tag": "auto-v1.2.0-2026.12.01-b201",
-      "tag": "auto-v1.2.0-2026.12.01-b201",
-      "updated_at": "2026-12-01T11:30:25Z",
+      "sha256": "75d9de5992a7e5e70a5619cfbab0b399d59cc8916c3ad16a190bc622c8416ee5",
+      "size_bytes": 992531205,
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.01-b201/revancex-bundle-social.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/revancex-bundle-social.zip",
       "validation_status": "warning",
       "payload": [
         {
           "app": "facebook",
           "package": "com.facebook.katana",
-          "version": "588.0.0.42.55",
+          "version": "589.0.0.103.55",
           "path": "apks/facebook.apk"
+        },
+        {
+          "app": "threads",
+          "package": "com.instagram.barcelona",
+          "version": "457.0.0.57.74",
+          "path": "apks/threads.apk"
         },
         {
           "app": "tiktok",
           "package": "com.zhiliaoapp.musically",
-          "version": "48.0.4",
+          "version": "48.1.3",
           "path": "apks/tiktok.apk"
         }
       ]
@@ -1962,16 +1990,16 @@
       "sources": [
         "hxreborn/morphe-patches"
       ],
-      "sha256": "b092fa4bad120164c951cb38860d84a0b70c040f61a9f90e38d01bb413a804bb",
-      "size_bytes": 50268771,
-      "release_tag": "auto-v1.2.0-2026.12.04-b204",
-      "tag": "auto-v1.2.0-2026.12.04-b204",
-      "updated_at": "2026-12-04T11:26:12Z",
+      "sha256": "42e2e8f0b4c0f7072d727b92ab126d353d584a20e794bb8791788ff965352f5e",
+      "size_bytes": 50276121,
+      "release_tag": "auto-v1.2.0-2026.12.07-b207",
+      "tag": "auto-v1.2.0-2026.12.07-b207",
+      "updated_at": "2026-12-07T04:01:42Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/revancex-bundle-tools.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/revancex-bundle-tools.zip",
       "validation_status": "warning",
       "payload": [
         {

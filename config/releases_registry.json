@@ -1,20 +1,20 @@
 {
   "build_health": {
     "active_sources": [],
-    "built_at": "2026-12-07T04:01:42Z",
+    "built_at": "2026-12-09T07:22:30Z",
     "cli_version": "1.2.0",
     "pass_rate": 1.0,
-    "release_tag": "auto-v1.2.0-2026.12.07-b207"
+    "release_tag": "auto-v1.2.0-2026.12.09-b209"
   },
   "bundles": {
     "revancex-bundle-all.zip": {
       "filename": "revancex-bundle-all.zip",
       "payload": [
         {
-          "app": "facebook",
-          "package": "com.facebook.katana",
-          "path": "apks/facebook.apk",
-          "version": "589.0.0.103.55"
+          "app": "gboard",
+          "package": "com.google.android.inputmethod.latin",
+          "path": "apks/gboard.apk",
+          "version": "18.8.3.1022711984-release-arm64-v8a"
         },
         {
           "app": "proton_vpn",
@@ -23,30 +23,18 @@
           "version": "5.22.3.0"
         },
         {
-          "app": "pvz_free",
-          "package": "com.ea.game.pvzfree_row",
-          "path": "apks/pvz_free.apk",
-          "version": "3.19.0"
-        },
-        {
-          "app": "threads",
-          "package": "com.instagram.barcelona",
-          "path": "apks/threads.apk",
-          "version": "457.0.0.57.74"
-        },
-        {
-          "app": "tiktok",
-          "package": "com.zhiliaoapp.musically",
-          "path": "apks/tiktok.apk",
-          "version": "48.1.3"
+          "app": "strava",
+          "package": "com.strava",
+          "path": "apks/strava.apk",
+          "version": "490.15"
         }
       ],
-      "sha256": "1eb5c96d6da7737e55aa233922ff1ef2c1a9bff181c36ce538792279f5c532e3",
-      "size_bytes": 1278801937,
-      "tag": "auto-v1.2.0-2026.12.07-b207",
-      "updated_at": "2026-12-07T04:01:42Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/revancex-bundle-all.zip",
-      "version_code": 2026120701
+      "sha256": "569b3625113a63ed9bb71f0b37700005cc4bae8847a409e6aab60568bced3219",
+      "size_bytes": 344356300,
+      "tag": "auto-v1.2.0-2026.12.09-b209",
+      "updated_at": "2026-12-09T07:22:30Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/revancex-bundle-all.zip",
+      "version_code": 2026120901
     },
     "revancex-bundle-core.zip": {
       "filename": "revancex-bundle-core.zip",
@@ -162,12 +150,12 @@
           "version": "5.22.3.0"
         }
       ],
-      "sha256": "42e2e8f0b4c0f7072d727b92ab126d353d584a20e794bb8791788ff965352f5e",
-      "size_bytes": 50276121,
-      "tag": "auto-v1.2.0-2026.12.07-b207",
-      "updated_at": "2026-12-07T04:01:42Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/revancex-bundle-tools.zip",
-      "version_code": 2026120701
+      "sha256": "494ea1932d314aa882d9b5ad84d3f0b7ae33de51a70b467cd10fab4b7e26863c",
+      "size_bytes": 50276226,
+      "tag": "auto-v1.2.0-2026.12.09-b209",
+      "updated_at": "2026-12-09T07:22:30Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/revancex-bundle-tools.zip",
+      "version_code": 2026120901
     }
   },
   "custom_bundles": {},
@@ -309,18 +297,18 @@
       "version": "11.13.0"
     },
     "gboard": {
-      "filename": "Gboard-18.5.4.993608717-release-arm64-v8a.apk",
+      "filename": "Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
       "optimization_mode": "full",
-      "sha256": "b862e3b7feeb59b64bfb3a7b7207a4a93eff13372ea2792d15945b161b024c7c",
-      "size_bytes": 90344578,
+      "sha256": "c76ccdc2ec5f7432e10f4e7cdf5ee52b36aa597976b4430e40c371966d571507",
+      "size_bytes": 89347698,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.03-b203",
-      "updated_at": "2026-12-03T22:00:38Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.03-b203/Gboard-18.5.4.993608717-release-arm64-v8a.apk",
+      "tag": "auto-v1.2.0-2026.12.09-b209",
+      "updated_at": "2026-12-09T07:22:30Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
       "validation_status": "warning",
-      "version": "18.5.4.993608717-release-arm64-v8a"
+      "version": "18.8.3.1022711984-release-arm64-v8a"
     },
     "google_maps": {
       "filename": "Google-Maps-26.44.06.1006895251.apk",
@@ -452,14 +440,14 @@
     "proton_vpn": {
       "filename": "Proton-VPN-5.22.3.0.apk",
       "optimization_mode": "full",
-      "sha256": "db8faa35a3b1c54423613a03cc06a527b6d18c4aa498e0972554a4624c2647b8",
+      "sha256": "d4f71cc2ef1b8a27a06b2122268da4edf177841b5e008b606cacde4c1a269bd7",
       "size_bytes": 28730924,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.07-b207",
-      "updated_at": "2026-12-07T04:01:42Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.09-b209",
+      "updated_at": "2026-12-09T07:22:30Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Proton-VPN-5.22.3.0.apk",
       "validation_status": "warning",
       "version": "5.22.3.0"
     },
@@ -536,14 +524,14 @@
     "strava": {
       "filename": "Strava-490.15.apk",
       "optimization_mode": "full",
-      "sha256": "95cf015109dbe98f12e66d1bd7b1fb7464cf6f67d4744c19d94926ef8c09bfc3",
+      "sha256": "d067bb7f76fd5c29e5ba35887de5cb7c7ba57e43c372a05846624f28dfcc7501",
       "size_bytes": 127914487,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.04-b204",
-      "updated_at": "2026-12-04T11:26:12Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.04-b204/Strava-490.15.apk",
+      "tag": "auto-v1.2.0-2026.12.09-b209",
+      "updated_at": "2026-12-09T07:22:30Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Strava-490.15.apk",
       "validation_status": "warning",
       "version": "490.15"
     },

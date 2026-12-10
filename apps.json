@@ -1,9 +1,9 @@
 {
   "schema_version": "2.0.0",
   "build_health": {
-    "release_tag": "auto-v1.2.0-2026.12.09-b209",
+    "release_tag": "auto-v1.2.0-2026.12.10-b210",
     "cli_version": "1.2.0",
-    "built_at": "2026-12-09T07:22:30Z",
+    "built_at": "2026-12-10T11:01:16Z",
     "pass_rate": 1.0,
     "active_sources": [
       "BholeyKaBhakt/android-patches-xtra",
@@ -754,27 +754,27 @@
         "single": false,
         "bundle": false
       },
-      "version": "7.5.0",
-      "sha256": "088b0a320d2153f1d1076d7780db4ad02e899f6005b46b0105c8537e0b9565b6",
-      "size_bytes": 46188307,
+      "version": "7.6.0",
+      "sha256": "c75b35f2e2e17cc7763a731ff3e00d7f18e83aa00ff4d9efca37909fc385fe29",
+      "size_bytes": 46216979,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
-      "tag": "auto-v1.2.0-2026.12.07-b207",
-      "release_tag": "auto-v1.2.0-2026.12.07-b207",
-      "updated_at": "2026-12-07T04:01:42Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/microg.apk",
+      "tag": "auto-v1.2.0-2026.12.10-b210",
+      "release_tag": "auto-v1.2.0-2026.12.10-b210",
+      "updated_at": "2026-12-10T11:01:16Z",
       "releases": {
         "stock": {
           "filename": "microg.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/microg.apk",
-          "tag": "auto-v1.2.0-2026.12.07-b207",
-          "release_tag": "auto-v1.2.0-2026.12.07-b207",
-          "updated_at": "2026-12-07T04:01:42Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/microg.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/microg.apk",
+          "tag": "auto-v1.2.0-2026.12.10-b210",
+          "release_tag": "auto-v1.2.0-2026.12.10-b210",
+          "updated_at": "2026-12-10T11:01:16Z",
           "source_repo": "MorpheApp/MicroG-RE",
           "asset_pattern": "*.apk",
-          "version": "7.5.0",
-          "sha256": "088b0a320d2153f1d1076d7780db4ad02e899f6005b46b0105c8537e0b9565b6",
-          "size_bytes": 46188307,
+          "version": "7.6.0",
+          "sha256": "c75b35f2e2e17cc7763a731ff3e00d7f18e83aa00ff4d9efca37909fc385fe29",
+          "size_bytes": 46216979,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1028,26 +1028,26 @@
         "bundle": true
       },
       "version": "5.22.3.0",
-      "sha256": "d4f71cc2ef1b8a27a06b2122268da4edf177841b5e008b606cacde4c1a269bd7",
-      "size_bytes": 28730924,
+      "sha256": "2be0699cf11aa1b9d160395850c6ab8c798d5e6df92a4fd8f89749778cf7ec84",
+      "size_bytes": 28755559,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Proton-VPN-5.22.3.0.apk",
-      "tag": "auto-v1.2.0-2026.12.09-b209",
-      "release_tag": "auto-v1.2.0-2026.12.09-b209",
-      "updated_at": "2026-12-09T07:22:30Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.10-b210",
+      "release_tag": "auto-v1.2.0-2026.12.10-b210",
+      "updated_at": "2026-12-10T11:01:16Z",
       "releases": {
         "stock": {
           "filename": "Proton-VPN-5.22.3.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Proton-VPN-5.22.3.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/Proton-VPN-5.22.3.0.apk",
-          "tag": "auto-v1.2.0-2026.12.09-b209",
-          "release_tag": "auto-v1.2.0-2026.12.09-b209",
-          "updated_at": "2026-12-09T07:22:30Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Proton-VPN-5.22.3.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Proton-VPN-5.22.3.0.apk",
+          "tag": "auto-v1.2.0-2026.12.10-b210",
+          "release_tag": "auto-v1.2.0-2026.12.10-b210",
+          "updated_at": "2026-12-10T11:01:16Z",
           "source_repo": "hxreborn/morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "5.22.3.0",
-          "sha256": "d4f71cc2ef1b8a27a06b2122268da4edf177841b5e008b606cacde4c1a269bd7",
-          "size_bytes": 28730924,
+          "sha256": "2be0699cf11aa1b9d160395850c6ab8c798d5e6df92a4fd8f89749778cf7ec84",
+          "size_bytes": 28755559,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1084,18 +1084,18 @@
       "sha256": "b619b891dd3aaba3007b101f65f5decc3c41e6efbbc76ceb1d2046748c6dc9ef",
       "size_bytes": 119500305,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
-      "tag": "auto-v1.2.0-2026.12.07-b207",
-      "release_tag": "auto-v1.2.0-2026.12.07-b207",
-      "updated_at": "2026-12-07T04:01:42Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Plants-vs-Zombies-3.19.0.apk",
+      "tag": "auto-v1.2.0-2026.12.10-b210",
+      "release_tag": "auto-v1.2.0-2026.12.10-b210",
+      "updated_at": "2026-12-10T11:01:16Z",
       "releases": {
         "stock": {
           "filename": "Plants-vs-Zombies-3.19.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.07-b207/Plants-vs-Zombies-3.19.0.apk",
-          "tag": "auto-v1.2.0-2026.12.07-b207",
-          "release_tag": "auto-v1.2.0-2026.12.07-b207",
-          "updated_at": "2026-12-07T04:01:42Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Plants-vs-Zombies-3.19.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/Plants-vs-Zombies-3.19.0.apk",
+          "tag": "auto-v1.2.0-2026.12.10-b210",
+          "release_tag": "auto-v1.2.0-2026.12.10-b210",
+          "updated_at": "2026-12-10T11:01:16Z",
           "source_repo": "byehi98/okish-morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "3.19.0",
@@ -1766,28 +1766,21 @@
       "source_repo": null,
       "asset_pattern": null,
       "sources": [
-        "hxreborn/morphe-patches",
-        "jasonwu1994/Gboard-patches",
-        "madushas/morphe-patches-custom"
+        "byehi98/okish-morphe-patches",
+        "hxreborn/morphe-patches"
       ],
-      "sha256": "569b3625113a63ed9bb71f0b37700005cc4bae8847a409e6aab60568bced3219",
-      "size_bytes": 344356300,
-      "release_tag": "auto-v1.2.0-2026.12.09-b209",
-      "tag": "auto-v1.2.0-2026.12.09-b209",
-      "updated_at": "2026-12-09T07:22:30Z",
+      "sha256": "6e80f6e8f6a818c121183635a18e5fb46fc298780c43ea4475a6deaa17bf26ad",
+      "size_bytes": 286311834,
+      "release_tag": "auto-v1.2.0-2026.12.10-b210",
+      "tag": "auto-v1.2.0-2026.12.10-b210",
+      "updated_at": "2026-12-10T11:01:16Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/revancex-bundle-all.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/revancex-bundle-all.zip",
       "validation_status": "warning",
       "payload": [
-        {
-          "app": "gboard",
-          "package": "com.google.android.inputmethod.latin",
-          "version": "18.8.3.1022711984-release-arm64-v8a",
-          "path": "apks/gboard.apk"
-        },
         {
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
@@ -1795,10 +1788,10 @@
           "path": "apks/proton_vpn.apk"
         },
         {
-          "app": "strava",
-          "package": "com.strava",
-          "version": "490.15",
-          "path": "apks/strava.apk"
+          "app": "pvz_free",
+          "package": "com.ea.game.pvzfree_row",
+          "version": "3.19.0",
+          "path": "apks/pvz_free.apk"
         }
       ]
     },
@@ -1976,16 +1969,16 @@
       "sources": [
         "hxreborn/morphe-patches"
       ],
-      "sha256": "494ea1932d314aa882d9b5ad84d3f0b7ae33de51a70b467cd10fab4b7e26863c",
-      "size_bytes": 50276226,
-      "release_tag": "auto-v1.2.0-2026.12.09-b209",
-      "tag": "auto-v1.2.0-2026.12.09-b209",
-      "updated_at": "2026-12-09T07:22:30Z",
+      "sha256": "4485b72a96bfdc2068c301b216ae97a2ca116c903b91f5ee6afb1b45a1171ae3",
+      "size_bytes": 50298673,
+      "release_tag": "auto-v1.2.0-2026.12.10-b210",
+      "tag": "auto-v1.2.0-2026.12.10-b210",
+      "updated_at": "2026-12-10T11:01:16Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.09-b209/revancex-bundle-tools.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.10-b210/revancex-bundle-tools.zip",
       "validation_status": "warning",
       "payload": [
         {

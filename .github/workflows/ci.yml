@@ -87,7 +87,7 @@ jobs:
         run: |
           source scripts/ci-log.sh
           pip install -q --disable-pip-version-check -r scripts/requirements.txt
-          step_run "Smoke-test scripts" bash -c "python3 scripts/tests/test_update_readme.py && python3 scripts/tests/test_summarize_build_report.py && python3 scripts/tests/test_verify_cli_binary.py && bash scripts/tests/test_ci_log.sh"
+          step_run "Smoke-test scripts" bash -c "python3 scripts/tests/test_update_readme.py && python3 scripts/tests/test_build_mixplorer_module.py && python3 scripts/tests/test_summarize_build_report.py && python3 scripts/tests/test_verify_cli_binary.py && bash scripts/tests/test_ci_log.sh"
 
       - name: ShellCheck scripts and module templates
         shell: bash

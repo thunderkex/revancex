@@ -15,9 +15,13 @@
       padding: 0;
     }
 
+    [hidden] {
+      display: none !important;
+    }
+
     html {
       font-size: 16px;
-      scrollbar-color: var(--card-border) transparent;
+      scrollbar-color: var(--card-border, #e2e8f4) transparent;
     }
 
     html,
@@ -28,14 +32,14 @@
     }
 
     ::selection {
-      background: var(--accent-soft);
-      color: var(--text);
+      background: var(--accent-soft, #e0ecff);
+      color: var(--text, #1a2233);
     }
 
     body {
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+      background: var(--bg, #f5f8fc);
+      color: var(--text, #1a2233);
       min-height: 100vh;
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 88px);
       line-height: 1.45;
@@ -48,7 +52,7 @@
     }
 
     :focus-visible {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--accent, #2563eb);
       outline-offset: 2px;
     }
 
@@ -75,14 +79,14 @@
     .brand-title {
       font-size: 1.45rem;
       font-weight: 800;
-      color: var(--text);
+      color: var(--text, #1a2233);
       letter-spacing: -0.35px;
       line-height: 1.2;
     }
 
     .brand-sub {
       font-size: 0.8rem;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       margin-top: 3px;
       font-weight: 500;
       word-break: break-word;
@@ -100,28 +104,28 @@
       height: 40px;
       padding: 0 10px;
       border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--card-border);
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      color: var(--text);
+      color: var(--text, #1a2233);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow, 0 4px 16px rgba(14, 51, 107, 0.06));
     }
 
     .icon-btn:hover {
-      border-color: var(--accent);
+      border-color: var(--accent, #2563eb);
     }
 
     .demo-banner {
-      background: var(--warning-soft);
-      color: var(--warning-text);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
+      background: var(--warning-soft, rgba(245, 158, 11, 0.16));
+      color: var(--text, #1a2233);
+      border: 1px solid var(--warning, #f59e0b);
+      border-radius: var(--radius-sm, 10px);
       padding: 10px 12px;
       font-size: 0.8rem;
       font-weight: 600;
@@ -129,16 +133,16 @@
     }
 
     .hero-banner {
-      background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-md, 18px);
       padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow, 0 4px 16px rgba(14, 51, 107, 0.06));
     }
 
     .hero-content {
@@ -148,12 +152,12 @@
     .hero-content h2 {
       font-size: 0.96rem;
       font-weight: 800;
-      color: var(--text);
+      color: var(--text, #1a2233);
     }
 
     .hero-content p {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       margin-top: 2px;
     }
 
@@ -169,29 +173,40 @@
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-radius: var(--radius-pill);
+      background: var(--accent-soft, #e0ecff);
+      color: var(--text, #1a2233);
+      border: 1px solid var(--accent, #2563eb);
+      border-radius: var(--radius-pill, 999px);
       font-size: 0.75rem;
       font-weight: 700;
     }
 
     .hero-chip.is-paused {
-      background: var(--warning-soft);
-      color: var(--warning-text);
+      background: var(--warning-soft, rgba(245, 158, 11, 0.16));
+      color: var(--text, #1a2233);
+      border-color: var(--warning, #f59e0b);
     }
 
     .hero-chip.is-demo {
-      background: var(--surface-variant);
-      color: var(--text-muted);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text-muted, #4d5c7a);
+      border-color: var(--card-border, #e2e8f4);
     }
 
     .hero-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: currentColor;
+      background: var(--accent, #2563eb);
       flex-shrink: 0;
+    }
+
+    .hero-chip.is-paused .hero-dot {
+      background: var(--warning, #f59e0b);
+    }
+
+    .hero-chip.is-demo .hero-dot {
+      background: var(--text-muted, #4d5c7a);
     }
 
     .hero-abi {
@@ -201,7 +216,7 @@
 
     .hero-abi-label {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
@@ -210,20 +225,20 @@
     .hero-abi-val {
       font-size: 0.92rem;
       font-weight: 800;
-      color: var(--accent);
-      font-family: var(--font-mono);
+      color: var(--accent, #2563eb);
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
     }
 
     .stats-card {
-      background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-md, 18px);
       padding: 12px 6px;
       display: flex;
       justify-content: space-around;
       text-align: center;
       margin-bottom: 16px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow, 0 4px 16px rgba(14, 51, 107, 0.06));
       font-variant-numeric: tabular-nums;
     }
 
@@ -234,13 +249,13 @@
     }
 
     .stat-box + .stat-box {
-      border-left: 1px solid var(--card-border);
+      border-left: 1px solid var(--card-border, #e2e8f4);
     }
 
     .stat-num {
       font-size: 1.15rem;
       font-weight: 800;
-      color: var(--text);
+      color: var(--text, #1a2233);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -253,7 +268,7 @@
 
     .stat-lbl {
       font-size: 0.75rem;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       margin-top: 2px;
       font-weight: 600;
     }
@@ -269,24 +284,24 @@
       left: 14px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       pointer-events: none;
     }
 
     .search-input {
       width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-pill);
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-pill, 999px);
       padding: 11px 42px 11px 42px;
       font-size: 0.88rem;
-      color: var(--text);
+      color: var(--text, #1a2233);
     }
 
     .search-input:focus {
-      outline: 2px solid var(--accent);
+      outline: 2px solid var(--accent, #2563eb);
       outline-offset: 1px;
-      border-color: var(--accent);
+      border-color: var(--accent, #2563eb);
     }
 
     .search-clear {
@@ -298,8 +313,8 @@
       height: 30px;
       border-radius: 50%;
       border: none;
-      background: var(--surface-variant);
-      color: var(--text-muted);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text-muted, #4d5c7a);
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
@@ -323,13 +338,13 @@
     .sec-title {
       font-size: 1rem;
       font-weight: 800;
-      color: var(--text);
+      color: var(--text, #1a2233);
     }
 
     .sec-count {
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       font-variant-numeric: tabular-nums;
     }
 
@@ -342,15 +357,15 @@
     }
 
     .app-card {
-      background: var(--surface-card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--surface-card, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-md, 18px);
       padding: 13px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow, 0 4px 16px rgba(14, 51, 107, 0.06));
       width: 100%;
     }
 
@@ -358,12 +373,12 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: var(--surface-variant);
-      border: 1px solid var(--card-border);
+      background: var(--surface-variant, #f0f4fa);
+      border: 1px solid var(--card-border, #e2e8f4);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--accent);
+      color: var(--accent, #2563eb);
       flex-shrink: 0;
     }
 
@@ -378,7 +393,7 @@
     .app-c-name {
       font-size: 0.94rem;
       font-weight: 700;
-      color: var(--text);
+      color: var(--text, #1a2233);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -386,8 +401,8 @@
 
     .app-c-pkg {
       font-size: 0.75rem;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
+      color: var(--text-muted, #4d5c7a);
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -404,30 +419,31 @@
     .badge {
       font-size: 0.72rem;
       padding: 2px 8px;
-      border-radius: var(--radius-pill);
+      border-radius: var(--radius-pill, 999px);
       font-weight: 700;
       letter-spacing: 0.15px;
     }
 
     .badge-ok {
-      background: var(--success-soft);
-      color: var(--success-text);
+      background: var(--success-soft, rgba(16, 185, 129, 0.14));
+      color: var(--success-text, #047857);
     }
 
     .badge-mounted {
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: var(--accent-soft, #e0ecff);
+      color: var(--text, #1a2233);
+      border: 1px solid var(--accent, #2563eb);
     }
 
     .badge-warn {
-      background: var(--danger-soft);
-      color: var(--danger-text);
+      background: var(--danger-soft, rgba(239, 68, 68, 0.14));
+      color: var(--danger-text, #b91c1c);
     }
 
     .badge-mode {
-      background: var(--surface-variant);
-      color: var(--text-muted);
-      border: 1px solid var(--card-border);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text-muted, #4d5c7a);
+      border: 1px solid var(--card-border, #e2e8f4);
     }
 
     .card-actions {
@@ -441,14 +457,14 @@
       min-height: 36px;
       min-width: 78px;
       padding: 6px 12px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius-sm, 10px);
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       text-align: center;
-      border: 1px solid var(--card-border);
-      background: var(--surface-variant);
-      color: var(--text);
+      border: 1px solid var(--card-border, #e2e8f4);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text, #1a2233);
       text-decoration: none;
       display: inline-flex;
       align-items: center;
@@ -456,15 +472,15 @@
     }
 
     .card-btn.btn-open {
-      background: var(--primary);
+      background: var(--primary, #0e336b);
       color: #ffffff;
-      border-color: var(--primary);
+      border-color: var(--primary, #0e336b);
     }
 
     .card-btn.btn-mount {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: transparent;
+      background: var(--accent-soft, #e0ecff);
+      color: var(--text, #1a2233);
+      border-color: var(--accent, #2563eb);
     }
 
     .card-btn:disabled {
@@ -473,12 +489,12 @@
     }
 
     .empty-state {
-      background: var(--surface);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-md);
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-md, 18px);
       padding: 24px 16px;
       text-align: center;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -490,8 +506,8 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--card-border);
+      background: var(--surface, #ffffff);
+      border-top: 1px solid var(--card-border, #e2e8f4);
       display: flex;
       justify-content: space-around;
       align-items: stretch;
@@ -504,8 +520,8 @@
       flex: 1;
       min-height: 46px;
       background: transparent;
-      border: none;
-      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm, 10px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -513,13 +529,14 @@
       gap: 3px;
       font-size: 0.75rem;
       font-weight: 600;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
       cursor: pointer;
     }
 
     .nav-item[aria-pressed="true"] {
-      color: var(--accent);
-      background: var(--accent-soft);
+      color: var(--text, #1a2233);
+      background: var(--accent-soft, #e0ecff);
+      border-color: var(--accent, #2563eb);
       font-weight: 700;
     }
 
@@ -528,24 +545,24 @@
       inset: 0;
       background: rgba(8, 12, 22, 0.62);
       z-index: 200;
-      display: none;
+      display: flex;
       align-items: flex-end;
     }
 
-    .modal-overlay.open {
-      display: flex;
+    .modal-overlay[hidden] {
+      display: none;
     }
 
     .modal-box {
       width: 100%;
       max-width: 520px;
       margin: 0 auto;
-      background: var(--surface);
-      border-top: 1px solid var(--card-border);
-      border-top-left-radius: var(--radius-lg);
-      border-top-right-radius: var(--radius-lg);
+      background: var(--surface, #ffffff);
+      border-top: 1px solid var(--card-border, #e2e8f4);
+      border-top-left-radius: var(--radius-lg, 24px);
+      border-top-right-radius: var(--radius-lg, 24px);
       padding: 20px 18px calc(env(safe-area-inset-bottom, 0px) + 20px);
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-lg, 0 12px 32px rgba(14, 51, 107, 0.14));
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -561,15 +578,16 @@
     .modal-title {
       font-size: 1.05rem;
       font-weight: 800;
+      color: var(--text, #1a2233);
     }
 
     .modal-close {
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid var(--card-border);
-      background: var(--surface-variant);
-      color: var(--text);
+      border: 1px solid var(--card-border, #e2e8f4);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text, #1a2233);
       font-size: 1.25rem;
       line-height: 1;
       cursor: pointer;
@@ -580,10 +598,10 @@
 
     .modal-state-note {
       font-size: 0.8rem;
-      color: var(--text-muted);
-      background: var(--surface-variant);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
+      color: var(--text-muted, #4d5c7a);
+      background: var(--surface-variant, #f0f4fa);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-sm, 10px);
       padding: 9px 12px;
     }
 
@@ -596,10 +614,10 @@
     .modal-btn {
       min-height: 76px;
       padding: 12px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--card-border);
-      background: var(--surface-variant);
-      color: var(--text);
+      border-radius: var(--radius-sm, 10px);
+      border: 1px solid var(--card-border, #e2e8f4);
+      background: var(--surface-variant, #f0f4fa);
+      color: var(--text, #1a2233);
       font-weight: 700;
       font-size: 0.84rem;
       cursor: pointer;
@@ -617,20 +635,21 @@
     }
 
     .modal-btn.primary {
-      background: var(--primary);
+      background: var(--primary, #0e336b);
       color: #ffffff;
-      border-color: var(--primary);
+      border-color: var(--primary, #0e336b);
     }
 
     .modal-btn.danger {
-      color: var(--danger-text);
+      color: var(--danger-text, #b91c1c);
+      border-color: var(--danger-soft, rgba(239, 68, 68, 0.25));
     }
 
     .confirm-box {
-      background: var(--danger-soft);
-      color: var(--danger-text);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
+      background: var(--danger-soft, rgba(239, 68, 68, 0.14));
+      color: var(--danger-text, #b91c1c);
+      border: 1px solid var(--danger, #ef4444);
+      border-radius: var(--radius-sm, 10px);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -652,34 +671,34 @@
     .confirm-btn {
       min-height: 38px;
       padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--card-border);
-      background: var(--surface);
-      color: var(--text);
+      border-radius: var(--radius-sm, 10px);
+      border: 1px solid var(--card-border, #e2e8f4);
+      background: var(--surface, #ffffff);
+      color: var(--text, #1a2233);
       font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .confirm-btn.is-danger {
-      background: var(--danger-text);
+      background: #b91c1c;
       color: #ffffff;
       border-color: transparent;
     }
 
     .help-drawer {
-      background: var(--surface-variant);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius-sm);
+      background: var(--surface-variant, #f0f4fa);
+      border: 1px solid var(--card-border, #e2e8f4);
+      border-radius: var(--radius-sm, 10px);
       padding: 10px 12px;
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--text-muted, #4d5c7a);
     }
 
     .help-drawer summary {
       cursor: pointer;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--accent, #2563eb);
     }
 
     .help-drawer p {
@@ -692,13 +711,13 @@
       top: calc(env(safe-area-inset-top, 0px) + 14px);
       left: 50%;
       transform: translateX(-50%);
-      background: var(--text);
-      color: var(--bg);
+      background: var(--text, #1a2233);
+      color: var(--bg, #f5f8fc);
       padding: 10px 18px;
-      border-radius: var(--radius-pill);
+      border-radius: var(--radius-pill, 999px);
       font-size: 0.8rem;
       font-weight: 700;
-      box-shadow: var(--shadow-lg);
+      box-shadow: var(--shadow-lg, 0 12px 32px rgba(14, 51, 107, 0.14));
       opacity: 0;
       transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
@@ -744,8 +763,8 @@
       </div>
     </header>
 
-    <div id="demoBanner" class="demo-banner" hidden>
-      Preview mode: no KernelSU, APatch, or Magisk root bridge detected. Root mount actions are disabled.
+    <div id="demoBanner" class="demo-banner" role="status" hidden>
+      Demo Mode: no KernelSU, APatch, or Magisk root bridge detected. Root actions are disabled.
     </div>
 
     <section class="hero-banner" aria-label="Self-Mount Engine status">
@@ -801,7 +820,7 @@
         aria-label="Search bundled apps or package IDs"
         autocomplete="off"
       >
-      <button type="button" id="searchClearBtn" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+      <button type="button" id="searchClearBtn" class="search-clear" aria-label="Clear search" hidden><span aria-hidden="true">&times;</span></button>
     </div>
 
     <div class="sec-head">
@@ -846,11 +865,11 @@
   </nav>
 
   <!-- Module Actions Dialog -->
-  <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div id="modalOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
     <div class="modal-box" tabindex="-1">
       <div class="modal-head">
         <h2 class="modal-title" id="modalTitle">Module Actions</h2>
-        <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Close module actions">&times;</button>
+        <button type="button" id="modalCloseBtn" class="modal-close" aria-label="Close module actions"><span aria-hidden="true">&times;</span></button>
       </div>
 
       <p class="modal-state-note" id="modalStateNote">Checking global module state…</p>
@@ -884,7 +903,7 @@
         </button>
       </div>
 
-      <div id="modalConfirmBox" class="confirm-box" hidden>
+      <div id="modalConfirmBox" class="confirm-box" role="alertdialog" aria-labelledby="modalConfirmText" aria-live="assertive" hidden>
         <p id="modalConfirmText"></p>
         <div class="confirm-actions">
           <button type="button" id="modalConfirmCancel" class="confirm-btn">Cancel</button>
@@ -913,29 +932,26 @@
       filterStatus: 'all',
       query: '',
       pendingConfirm: null,
+      confirmTrigger: null,
       lastFocused: null,
     };
 
     let toastTimer = null;
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function shellQuote(val) {
       return `'${String(val).replace(/'/g, "'\\''")}'`;
     }
 
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
     function isValidPkg(pkg) {
-      return typeof pkg === 'string' && /^[a-zA-Z0-9._-]+$/.test(pkg);
+      return typeof pkg === 'string' && /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z0-9_]+)+$/.test(pkg);
     }
 
     function isValidAppId(id) {
-      return typeof id === 'string' && /^[a-zA-Z0-9_-]+$/.test(id);
+      return typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id);
     }
 
     function showToast(msg) {
@@ -946,38 +962,81 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
+    let cachedKsuExecMode = null;
+    let lastKsuExecFn = null;
+
+    function normalizeExecResult(r) {
+      if (typeof r === 'string') {
+        return { ok: true, errno: 0, stdout: r, stderr: '' };
+      }
+      if (r && typeof r === 'object') {
+        const errno = typeof r.errno === 'number' ? r.errno : 0;
+        return {
+          ok: errno === 0,
+          errno,
+          stdout: String(r.stdout ?? ''),
+          stderr: String(r.stderr ?? ''),
+        };
+      }
+      return { ok: true, errno: 0, stdout: String(r ?? ''), stderr: '' };
+    }
+
+    function isArityError(err) {
+      if (!err) return false;
+      if (err instanceof TypeError) return true;
+      const msg = String(err.message || err);
+      return /argument|arity|overload|no method|method not found|IllegalArgumentException|Wrong number of arguments/i.test(msg);
+    }
+
     function ksuExec(cmd) {
       return new Promise((resolve) => {
-        try {
-          if (typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function') {
+        const hasKsu = typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function';
+        const hasApatch = typeof apatch !== 'undefined' && apatch && typeof apatch.exec === 'function';
+
+        if (!hasKsu && !hasApatch) {
+          return resolve({ ok: false, errno: 127, stdout: '', stderr: 'No root bridge available' });
+        }
+
+        if (hasKsu) {
+          if (ksu.exec !== lastKsuExecFn) {
+            lastKsuExecFn = ksu.exec;
+            cachedKsuExecMode = null;
+          }
+
+          const runOneArg = () => {
+            const res = ksu.exec(cmd);
+            cachedKsuExecMode = '1arg';
+            if (res && typeof res.then === 'function') {
+              res
+                .then((r) => resolve(normalizeExecResult(r)))
+                .catch((err) => resolve({ ok: false, errno: -1, stdout: '', stderr: String(err?.message || err || 'Command rejected') }));
+              return;
+            }
+            resolve(normalizeExecResult(res));
+          };
+
+          const declaredArity = typeof ksu.exec.length === 'number' ? ksu.exec.length : 0;
+          if (cachedKsuExecMode === '1arg' || (cachedKsuExecMode === null && declaredArity === 1)) {
             try {
-              const res = ksu.exec(cmd);
-              if (typeof res === 'string') {
-                return resolve({ ok: true, errno: 0, stdout: res, stderr: '' });
+              runOneArg();
+            } catch (err) {
+              resolve({ ok: false, errno: -1, stdout: '', stderr: String(err?.message || err || 'Exec error') });
+            }
+            return;
+          }
+
+          if (cachedKsuExecMode === null && declaredArity === 0) {
+            try {
+              runOneArg();
+              return;
+            } catch (err) {
+              if (!isArityError(err)) {
+                resolve({ ok: false, errno: -1, stdout: '', stderr: String(err?.message || err || 'Exec error') });
+                return;
               }
-              if (res && typeof res.then === 'function') {
-                return res
-                  .then((r) => {
-                    if (typeof r === 'string') return resolve({ ok: true, errno: 0, stdout: r, stderr: '' });
-                    if (r && typeof r === 'object') {
-                      const errno = typeof r.errno === 'number' ? r.errno : 0;
-                      return resolve({
-                        ok: errno === 0,
-                        errno,
-                        stdout: String(r.stdout ?? ''),
-                        stderr: String(r.stderr ?? ''),
-                      });
-                    }
-                    return resolve({ ok: true, errno: 0, stdout: String(r || ''), stderr: '' });
-                  })
-                  .catch((err) => resolve({ ok: false, errno: -1, stdout: '', stderr: String(err?.message || err || 'Command rejected') }));
-              }
-            } catch {
-              // Fall through to callback signature
+              // Fall through to callback form only when 1-arg threw an arity/method-signature error
             }
           }
-        } catch {
-          // Ignore
         }
 
         const cbName = 'ksu_cb_' + Math.random().toString(36).substring(2, 9);
@@ -1007,20 +1066,29 @@
         };
 
         try {
-          if (typeof ksu !== 'undefined' && ksu && typeof ksu.exec === 'function') {
-            try {
-              ksu.exec(cmd, cbName);
-            } catch {
+          if (hasKsu) {
+            const declaredArity = typeof ksu.exec.length === 'number' ? ksu.exec.length : 0;
+            if (cachedKsuExecMode === '3arg' || (cachedKsuExecMode === null && declaredArity >= 3)) {
               ksu.exec(cmd, '{}', cbName);
+              cachedKsuExecMode = '3arg';
+            } else if (cachedKsuExecMode === '2arg' || (cachedKsuExecMode === null && declaredArity === 2)) {
+              ksu.exec(cmd, cbName);
+              cachedKsuExecMode = '2arg';
+            } else {
+              try {
+                ksu.exec(cmd, cbName);
+                cachedKsuExecMode = '2arg';
+              } catch (err) {
+                if (!isArityError(err)) throw err;
+                ksu.exec(cmd, '{}', cbName);
+                cachedKsuExecMode = '3arg';
+              }
             }
-          } else if (typeof apatch !== 'undefined' && apatch && typeof apatch.exec === 'function') {
-            apatch.exec(cmd, '{}', cbName);
           } else {
-            clearTimeout(timer);
-            delete window[cbName];
-            resolve({ ok: false, errno: 127, stdout: '', stderr: 'No root bridge available' });
+            apatch.exec(cmd, '{}', cbName);
           }
         } catch (err) {
+          settled = true;
           clearTimeout(timer);
           delete window[cbName];
           resolve({ ok: false, errno: -1, stdout: '', stderr: String(err?.message || err || 'Exec error') });
@@ -1093,14 +1161,24 @@
     function parseMounts(mountsOut, apps) {
       const mounted = new Set();
       if (!mountsOut) return mounted;
-      const lines = mountsOut.split('\n');
+      const entries = mountsOut
+        .split('\n')
+        .map((line) => line.trim().split(/\s+/))
+        .filter((parts) => parts.length >= 2)
+        .map((parts) => ({ src: parts[0], target: parts[1] }));
+
       for (const app of apps) {
         if (!app.package && !app.id) continue;
-        const pkgNeedle = app.package ? `/${app.package}` : '';
-        const apkNeedle = `/data/adb/rvex/${app.id}.apk`;
-        const hit = lines.some((line) => {
-          if (line.includes(apkNeedle)) return true;
-          if (pkgNeedle && (line.includes(`${pkgNeedle}-`) || line.includes(`${pkgNeedle}/`))) return true;
+        const pkgRe = app.package
+          ? new RegExp(`/${escapeRegExp(app.package)}(?:-[^/]+)?(?:/|$)`)
+          : null;
+        const apkRe = app.id
+          ? new RegExp(`^/data/adb/(?:rvex|modules/revancex[^/]*/apks)/${escapeRegExp(app.id)}\\.apk$`)
+          : null;
+
+        const hit = entries.some(({ src, target }) => {
+          if (apkRe && apkRe.test(src)) return true;
+          if (pkgRe && pkgRe.test(target)) return true;
           return false;
         });
         if (hit) mounted.add(app.package || app.id);
@@ -1118,7 +1196,7 @@
       }
 
       if (!state.isRoot) {
-        note.textContent = 'Preview mode active: root bridge unavailable. Actions require KernelSU, APatch, or Magisk.';
+        note.textContent = 'Demo Mode active: root bridge unavailable. Actions require KernelSU, APatch, or Magisk.';
         toggleLabel.textContent = 'Toggle All Mounts';
         return;
       }
@@ -1129,33 +1207,49 @@
       toggleLabel.textContent = state.mountsPaused ? 'Resume All Mounts' : 'Pause All Mounts';
     }
 
+    function createBadge(text, className, titleText) {
+      const span = document.createElement('span');
+      span.className = `badge ${className}`;
+      span.textContent = text;
+      if (titleText) span.title = titleText;
+      return span;
+    }
+
     function renderAppsList() {
       const list = document.getElementById('appsList');
       const countEl = document.getElementById('appsVisibleCount');
       const total = state.apps.length;
 
+      list.textContent = '';
+
       if (!total) {
         countEl.textContent = '0 apps';
-        list.innerHTML = '<div class="empty-state"><p>No apps bundled in this module.</p></div>';
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        const p = document.createElement('p');
+        p.textContent = 'No apps bundled in this module.';
+        empty.appendChild(p);
+        list.appendChild(empty);
         return;
       }
 
       const enriched = state.apps.map((app) => {
-        const activePkg = app.package || '';
+        const activePkg = String(app.package || '');
+        const displayName = String(app.name || formatAppName(app.id));
         const isInstalled = state.installedMap.has(activePkg);
         const isMounted = state.mountedSet.has(activePkg) || state.mountedSet.has(app.id);
         const rank = isMounted ? 0 : isInstalled ? 1 : 2;
-        return { app, activePkg, isInstalled, isMounted, rank };
+        return { app, activePkg, displayName, isInstalled, isMounted, rank };
       });
 
-      enriched.sort((a, b) => a.rank - b.rank || String(a.app.name || a.app.id).localeCompare(String(b.app.name || b.app.id)));
+      enriched.sort((a, b) => a.rank - b.rank || a.displayName.localeCompare(b.displayName));
 
       const q = state.query.toLowerCase();
-      const filtered = enriched.filter(({ app, activePkg, isInstalled, isMounted }) => {
+      const filtered = enriched.filter(({ app, activePkg, displayName, isInstalled, isMounted }) => {
         if (state.filterStatus === 'mounted' && !isMounted) return false;
         if (state.filterStatus === 'installed' && !isInstalled) return false;
         if (q) {
-          const hay = `${app.name || ''} ${app.id || ''} ${activePkg}`.toLowerCase();
+          const hay = `${displayName} ${app.id || ''} ${activePkg}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1164,14 +1258,25 @@
       countEl.textContent = `Showing ${filtered.length} of ${total}`;
 
       if (filtered.length === 0) {
-        list.innerHTML = `
-          <div class="empty-state">
-            <p><strong>No matching apps</strong></p>
-            <p>No bundled apps match the current search or filter.</p>
-            <button type="button" class="card-btn btn-mount" id="clearFiltersEmptyBtn">Clear search &amp; filter</button>
-          </div>
-        `;
-        document.getElementById('clearFiltersEmptyBtn')?.addEventListener('click', () => {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+
+        const heading = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = 'No matching apps';
+        heading.appendChild(strong);
+
+        const desc = document.createElement('p');
+        desc.textContent = 'No bundled apps match the current search or filter.';
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'card-btn btn-mount';
+        clearBtn.id = 'clearFiltersEmptyBtn';
+        clearBtn.textContent = state.query && state.filterStatus !== 'all'
+          ? 'Clear search & filter'
+          : (state.query ? 'Clear search' : 'Reset filter');
+        clearBtn.addEventListener('click', () => {
           state.query = '';
           state.filterStatus = 'all';
           document.getElementById('searchBox').value = '';
@@ -1179,44 +1284,93 @@
           syncNavFilterButtons();
           renderAppsList();
         });
+
+        empty.append(heading, desc, clearBtn);
+        list.appendChild(empty);
         return;
       }
 
-      list.innerHTML = filtered
-        .map(({ app, activePkg, isInstalled, isMounted }) => {
-          const statusText = isMounted ? 'Mounted' : isInstalled ? 'Installed' : 'Not Installed';
-          const badgeClass = isMounted ? 'badge-mounted' : isInstalled ? 'badge-ok' : 'badge-warn';
-          const modeText = app.mode === 'install' ? 'Install' : 'Bind-Mount';
-          const displayName = app.name || formatAppName(app.id);
-          const safeId = escapeHtml(app.id);
-          const safePkg = escapeHtml(activePkg);
+      const frag = document.createDocumentFragment();
+      for (const { app, activePkg, displayName, isInstalled, isMounted } of filtered) {
+        const statusText = isMounted ? 'Mounted' : isInstalled ? 'Installed' : 'Not Installed';
+        const badgeClass = isMounted ? 'badge-mounted' : isInstalled ? 'badge-ok' : 'badge-warn';
+        const modeText = app.mode === 'install' ? 'Install' : 'Bind-Mount';
 
-          const canToggleMount = state.isRoot && isInstalled && app.mode !== 'install' && isValidAppId(app.id) && isValidPkg(activePkg);
-          const mountToggleBtn = app.mode !== 'install'
-            ? `<button type="button" class="card-btn btn-mount" data-action="${isMounted ? 'unmount' : 'mount'}" data-id="${safeId}" data-pkg="${safePkg}" ${!canToggleMount ? 'disabled title="Requires installed package and active root bridge"' : ''}>${isMounted ? 'Unmount' : 'Mount'}</button>`
-            : '';
+        const card = document.createElement('article');
+        card.className = 'app-card';
 
-          return `
-            <article class="app-card">
-              <div class="app-c-icon">${getAppIcon(app.id)}</div>
-              <div class="app-c-info">
-                <div class="app-c-name">${escapeHtml(displayName)}</div>
-                <div class="app-c-pkg" title="${safePkg}">${safePkg}</div>
-                <div class="app-c-tags">
-                  <span class="badge ${badgeClass}">${statusText}</span>
-                  <span class="badge badge-mode">${modeText}</span>
-                  ${app.tag ? `<span class="badge badge-mode" title="${escapeHtml(app.updated_at || '')}">${escapeHtml(app.tag)}</span>` : ''}
-                </div>
-              </div>
-              <div class="card-actions">
-                ${mountToggleBtn}
-                <button type="button" class="card-btn btn-open" data-action="open" data-pkg="${safePkg}" ${!(state.isRoot && isInstalled) ? 'disabled' : ''}>Open</button>
-                <button type="button" class="card-btn" data-action="stop" data-pkg="${safePkg}" ${!(state.isRoot && isInstalled) ? 'disabled' : ''}>Stop</button>
-              </div>
-            </article>
-          `;
-        })
-        .join('');
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'app-c-icon';
+        iconWrap.innerHTML = getAppIcon(app.id);
+
+        const info = document.createElement('div');
+        info.className = 'app-c-info';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'app-c-name';
+        nameEl.textContent = displayName;
+
+        const pkgEl = document.createElement('div');
+        pkgEl.className = 'app-c-pkg';
+        pkgEl.title = activePkg;
+        pkgEl.textContent = activePkg;
+
+        const tags = document.createElement('div');
+        tags.className = 'app-c-tags';
+        tags.appendChild(createBadge(statusText, badgeClass));
+        tags.appendChild(createBadge(modeText, 'badge-mode'));
+        if (app.tag) {
+          tags.appendChild(createBadge(String(app.tag), 'badge-mode', String(app.updated_at || '')));
+        }
+
+        info.append(nameEl, pkgEl, tags);
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const validPkg = isValidPkg(activePkg);
+        const canToggleMount = state.isRoot && isInstalled && app.mode !== 'install' && isValidAppId(app.id) && validPkg;
+        if (app.mode !== 'install') {
+          const mountBtn = document.createElement('button');
+          mountBtn.type = 'button';
+          mountBtn.className = 'card-btn btn-mount';
+          mountBtn.dataset.action = isMounted ? 'unmount' : 'mount';
+          mountBtn.dataset.id = String(app.id || '');
+          mountBtn.dataset.pkg = activePkg;
+          mountBtn.textContent = isMounted ? 'Unmount' : 'Mount';
+          mountBtn.setAttribute('aria-label', `${isMounted ? 'Unmount' : 'Mount'} ${displayName}`);
+          if (!canToggleMount) {
+            mountBtn.disabled = true;
+            mountBtn.title = 'Requires installed package and active root bridge';
+          }
+          actions.appendChild(mountBtn);
+        }
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'card-btn btn-open';
+        openBtn.dataset.action = 'open';
+        openBtn.dataset.pkg = activePkg;
+        openBtn.textContent = 'Open';
+        openBtn.setAttribute('aria-label', `Open ${displayName}`);
+        openBtn.disabled = !(state.isRoot && isInstalled && validPkg);
+        actions.appendChild(openBtn);
+
+        const stopBtn = document.createElement('button');
+        stopBtn.type = 'button';
+        stopBtn.className = 'card-btn';
+        stopBtn.dataset.action = 'stop';
+        stopBtn.dataset.pkg = activePkg;
+        stopBtn.textContent = 'Stop';
+        stopBtn.setAttribute('aria-label', `Force stop ${displayName}`);
+        stopBtn.disabled = !(state.isRoot && isInstalled && validPkg);
+        actions.appendChild(stopBtn);
+
+        card.append(iconWrap, info, actions);
+        frag.appendChild(card);
+      }
+
+      list.appendChild(frag);
     }
 
     async function loadDynamicApps() {
@@ -1289,7 +1443,7 @@
 
       document.getElementById('greetingSub').textContent = state.isRoot
         ? ([model || 'Android Device', osVer ? 'Android ' + osVer : '', kernel ? 'Linux ' + kernel.split('-')[0] : ''].filter(Boolean).join(' · '))
-        : 'Browser preview (no root bridge)';
+        : 'Demo Mode (no root bridge)';
 
       document.getElementById('demoBanner').hidden = state.isRoot;
 
@@ -1308,9 +1462,11 @@
       const selinuxEl = document.getElementById('statSelinux');
       selinuxEl.textContent = selinux || '—';
       if (!selinux) {
-        selinuxEl.style.color = 'var(--text-muted)';
+        selinuxEl.style.color = 'var(--text-muted, #64748b)';
       } else {
-        selinuxEl.style.color = selinux.toLowerCase() === 'enforcing' ? 'var(--success-text)' : 'var(--warning-text)';
+        selinuxEl.style.color = selinux.toLowerCase() === 'enforcing'
+          ? 'var(--success-text, #15803d)'
+          : 'var(--warning-text, #b45309)';
       }
 
       const installedMap = new Map();
@@ -1336,12 +1492,13 @@
               state.apps
                 .filter((a) => a.package && isValidPkg(a.package))
                 .map(async (a) => {
-                  const lsRes = await ksuExec(`ls -d /data/app/*/${a.package}-* /data/user/0/${a.package} 2>/dev/null`);
+                  const qPkg = shellQuote(a.package);
+                  const lsRes = await ksuExec(`ls -d /data/app/*/${qPkg}-* /data/user/0/${qPkg} 2>/dev/null`);
                   let foundPath = lsRes.stdout && lsRes.stdout.trim()
                     ? lsRes.stdout.trim().split('\n')[0].trim()
                     : '';
                   if (!foundPath) {
-                    const r = await ksuExec(`pm path ${shellQuote(a.package)} 2>/dev/null`);
+                    const r = await ksuExec(`pm path ${qPkg} 2>/dev/null`);
                     if (r.ok && r.stdout) foundPath = r.stdout.trim();
                   }
                   return { pkg: a.package, path: foundPath };
@@ -1376,18 +1533,20 @@
     function openModal() {
       state.lastFocused = document.activeElement;
       state.pendingConfirm = null;
+      state.confirmTrigger = null;
       document.getElementById('modalConfirmBox').hidden = true;
       syncModalState();
       const overlay = document.getElementById('modalOverlay');
-      overlay.classList.add('open');
+      overlay.hidden = false;
       document.getElementById('modalCloseBtn').focus();
     }
 
     function closeModal() {
       const overlay = document.getElementById('modalOverlay');
-      if (!overlay.classList.contains('open')) return;
-      overlay.classList.remove('open');
+      if (overlay.hidden) return;
+      overlay.hidden = true;
       state.pendingConfirm = null;
+      state.confirmTrigger = null;
       document.getElementById('modalConfirmBox').hidden = true;
       if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
         state.lastFocused.focus();
@@ -1395,14 +1554,22 @@
     }
 
     async function launchApp(pkg) {
-      if (!state.isRoot || !isValidPkg(pkg)) return;
+      if (!state.isRoot) return;
+      if (!isValidPkg(pkg)) {
+        showToast('Invalid package identifier');
+        return;
+      }
       const qPkg = shellQuote(pkg);
-      const res = await ksuExec(`monkey -p ${qPkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || am start $(cmd package resolve-activity --brief ${qPkg} 2>/dev/null | tail -n 1) >/dev/null 2>&1`);
+      const res = await ksuExec(`monkey -p ${qPkg} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || { ACT=$(cmd package resolve-activity --brief ${qPkg} 2>/dev/null | tail -n 1); case "$ACT" in */*) am start -n "$ACT" >/dev/null 2>&1 ;; *) exit 1 ;; esac; }`);
       showToast(res.ok ? `Launched ${pkg}` : `Failed to launch ${pkg}: ${res.stderr || 'no launcher activity'}`);
     }
 
     async function stopApp(pkg) {
-      if (!state.isRoot || !isValidPkg(pkg)) return;
+      if (!state.isRoot) return;
+      if (!isValidPkg(pkg)) {
+        showToast('Invalid package identifier');
+        return;
+      }
       const res = await ksuExec(`am force-stop ${shellQuote(pkg)}`);
       if (res.ok) {
         showToast(`Stopped ${pkg}`);
@@ -1413,7 +1580,11 @@
     }
 
     async function toggleSingleMount(appId, pkg, shouldMount) {
-      if (!state.isRoot || !isValidAppId(appId) || !isValidPkg(pkg)) return;
+      if (!state.isRoot) return;
+      if (!isValidAppId(appId) || !isValidPkg(pkg)) {
+        showToast('Invalid app or package identifier');
+        return;
+      }
       const qId = shellQuote(appId);
       const qPkg = shellQuote(pkg);
       const script = shouldMount
@@ -1461,7 +1632,7 @@
         showToast('No installed bundled apps to stop');
         return;
       }
-      const cmd = pkgs.map((p) => `am force-stop ${shellQuote(p)}`).join('; ');
+      const cmd = `RC=0; ${pkgs.map((p) => `am force-stop ${shellQuote(p)} || RC=1`).join('; ')}; exit $RC`;
       const res = await ksuExec(cmd);
       closeModal();
       await loadRealSystemAndApps();
@@ -1476,11 +1647,20 @@
       }
     }
 
-    function requestModalConfirm(type, message) {
+    function requestModalConfirm(type, message, triggerEl) {
       state.pendingConfirm = type;
+      state.confirmTrigger = triggerEl || document.activeElement;
       document.getElementById('modalConfirmText').textContent = message;
       document.getElementById('modalConfirmBox').hidden = false;
       document.getElementById('modalConfirmRun').focus();
+    }
+
+    function dismissModalConfirm() {
+      const trigger = state.confirmTrigger;
+      state.pendingConfirm = null;
+      state.confirmTrigger = null;
+      document.getElementById('modalConfirmBox').hidden = true;
+      if (trigger && typeof trigger.focus === 'function') trigger.focus();
     }
 
     function bindEvents() {
@@ -1521,20 +1701,18 @@
 
       document.getElementById('toggleMountBtn').addEventListener('click', toggleGlobalMount);
       document.getElementById('remountAllBtn').addEventListener('click', remountAll);
-      document.getElementById('stopAllBtn').addEventListener('click', () => {
-        requestModalConfirm('stopAll', 'Force-stop every installed bundled app now?');
+      document.getElementById('stopAllBtn').addEventListener('click', (e) => {
+        requestModalConfirm('stopAll', 'Force-stop every installed bundled app now?', e.currentTarget);
       });
-      document.getElementById('rebootBtn').addEventListener('click', () => {
-        requestModalConfirm('reboot', 'Reboot your Android device immediately?');
+      document.getElementById('rebootBtn').addEventListener('click', (e) => {
+        requestModalConfirm('reboot', 'Reboot your Android device immediately?', e.currentTarget);
       });
 
-      document.getElementById('modalConfirmCancel').addEventListener('click', () => {
-        state.pendingConfirm = null;
-        document.getElementById('modalConfirmBox').hidden = true;
-      });
+      document.getElementById('modalConfirmCancel').addEventListener('click', dismissModalConfirm);
       document.getElementById('modalConfirmRun').addEventListener('click', async () => {
         const action = state.pendingConfirm;
         state.pendingConfirm = null;
+        state.confirmTrigger = null;
         document.getElementById('modalConfirmBox').hidden = true;
         if (action === 'stopAll') await forceStopAllInstalled();
         if (action === 'reboot') await rebootDeviceNow();
@@ -1552,9 +1730,14 @@
 
       document.addEventListener('keydown', (e) => {
         const overlay = document.getElementById('modalOverlay');
-        if (!overlay.classList.contains('open')) return;
+        if (overlay.hidden) return;
         if (e.key === 'Escape') {
           e.preventDefault();
+          const confirmBox = document.getElementById('modalConfirmBox');
+          if (confirmBox && !confirmBox.hidden) {
+            dismissModalConfirm();
+            return;
+          }
           closeModal();
           return;
         }

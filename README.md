@@ -150,6 +150,7 @@ Global flags: `-v, --verbose`, `-c, --config-dir <dir>` (default `./config`).
 | `fetch-apk` | Download stock APK using the multi-source chain | `revancex fetch-apk youtube [--arch arm64-v8a]` |
 | `verify-module` | Verify structure and integrity of a root module zip | `revancex verify-module ./modules/revancex-bundle-core.zip` |
 | `patches` | List included, excluded, and auto-disabled patches for an app | `revancex patches youtube [--mode root\|nonroot]` |
+| `inspect-mpp` | Inspect `.mpp` bundle inventory (packages, stable/experimental versions, version codes) or diff two bundles | `revancex inspect-mpp <path\|source> [--diff <old>] [--package <pkg>] [--include-experimental] [--cli-jar <path>] [--json]` |
 | `keystore` | Inspect resolved signing keystore details | `revancex keystore --info` |
 | `report` | Enforce failure thresholds on `BUILD_REPORT.json` in CI | `revancex report check ./output/BUILD_REPORT.json` |
 | `record-build-state` | Commit ground-truth post-build state to `config/version_cache.json` only for succeeded apps | `revancex record-build-state --report output/BUILD_REPORT.json --registry config/releases_registry.json [--test-report output/TEST_REPORT.json] [--cache config/version_cache.json]` |

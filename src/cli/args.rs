@@ -207,6 +207,25 @@ pub enum Commands {
         json: bool,
     },
 
+    InspectMpp {
+        mpp_or_source: String,
+
+        #[arg(long)]
+        diff: Option<String>,
+
+        #[arg(long)]
+        package: Option<String>,
+
+        #[arg(long)]
+        include_experimental: bool,
+
+        #[arg(long)]
+        cli_jar: Option<String>,
+
+        #[arg(short, long)]
+        json: bool,
+    },
+
     /// Smoke test built APKs.
     ///
     /// Precedence for exit codes:
@@ -306,6 +325,42 @@ mod tests {
                 assert!(cache.is_none());
             }
             _ => panic!("expected RecordBuildState"),
+        }
+    }
+
+    #[test]
+    fn inspect_mpp_cli_parses_all_flags() {
+        let cli = Cli::try_parse_from([
+            "revancex",
+            "inspect-mpp",
+            "anddea",
+            "--diff",
+            "old.mpp",
+            "--package",
+            "com.google.android.youtube",
+            "--include-experimental",
+            "--cli-jar",
+            "tools/custom-cli.jar",
+            "--json",
+        ])
+        .unwrap();
+        match cli.command {
+            Commands::InspectMpp {
+                mpp_or_source,
+                diff,
+                package,
+                include_experimental,
+                cli_jar,
+                json,
+            } => {
+                assert_eq!(mpp_or_source, "anddea");
+                assert_eq!(diff.as_deref(), Some("old.mpp"));
+                assert_eq!(package.as_deref(), Some("com.google.android.youtube"));
+                assert!(include_experimental);
+                assert_eq!(cli_jar.as_deref(), Some("tools/custom-cli.jar"));
+                assert!(json);
+            }
+            _ => panic!("expected InspectMpp"),
         }
     }
 }

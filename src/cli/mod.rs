@@ -156,6 +156,28 @@ async fn run_utility_command(config: &config::Config, cmd: Commands) -> Result<(
             handlers::handle_patches(config, app, mode, json).await
         }
 
+        Commands::InspectMpp {
+            mpp_or_source,
+            diff,
+            package,
+            include_experimental,
+            cli_jar,
+            json,
+        } => {
+            handlers::handle_inspect_mpp(
+                config,
+                handlers::InspectMppArgs {
+                    mpp_or_source,
+                    diff,
+                    package,
+                    include_experimental,
+                    cli_jar,
+                    json,
+                },
+            )
+            .await
+        }
+
         Commands::Test {
             apps,
             output,

@@ -259,7 +259,9 @@ pub async fn handle_patches(config: &Config, app: String, mode: String, json: bo
     let is_root = mode.eq_ignore_ascii_case("root");
     let mpp_path = patcher::metadata::resolve_mpp_path(config, app_cfg);
     let meta = if let Some(ref p) = mpp_path {
-        patcher::metadata::load(config, p).await.ok()
+        patcher::metadata::load_for_app(config, app_cfg, p)
+            .await
+            .ok()
     } else {
         None
     };
@@ -547,6 +549,174 @@ pub fn handle_report_check(
     Ok(())
 }
 
+fn resolve_mpp_input_path(config: &Config, mpp_or_source: &str) -> Result<String> {
+    if Path::new(mpp_or_source).is_file() {
+        return Ok(mpp_or_source.to_string());
+    }
+    if let Some(resolved) = config.resolve_patch_source_alias(mpp_or_source) {
+        if Path::new(&resolved.bundle_path).is_file() {
+            return Ok(resolved.bundle_path);
+        }
+        anyhow::bail!(
+            "Patch source alias '{mpp_or_source}' resolves to '{}' which does not exist on disk (run `revancex download-tools` first)",
+            resolved.bundle_path
+        );
+    }
+    anyhow::bail!("MPP bundle file or patch_source alias '{mpp_or_source}' not found")
+}
+
+fn filter_summary_by_package(
+    mut summary: patcher::metadata::MppBundleSummary,
+    package: Option<&str>,
+) -> patcher::metadata::MppBundleSummary {
+    if let Some(pkg) = package {
+        summary.apps.retain(|k, _| k == pkg);
+        summary.total_packages = summary.apps.len();
+    }
+    summary
+}
+
+fn print_mpp_summary_table(summary: &patcher::metadata::MppBundleSummary) {
+    println!(
+        "MPP Bundle: {} ({} patch(es), {} package(s), {} universal)",
+        summary.path,
+        summary.total_patches,
+        summary.total_packages,
+        summary.universal_patches.len()
+    );
+    println!(
+        "{:<42} | {:>7} | {:<18} | {:<18} | {:>5} | {:>5}",
+        "PACKAGE", "PATCHES", "LATEST STABLE", "LATEST (ALL)", "VERS", "CODES"
+    );
+    println!(
+        "{:-<42}-+-{:-<7}-+-{:-<18}-+-{:-<18}-+-{:-<5}-+-{:-<5}",
+        "", "", "", "", "", ""
+    );
+    for inv in summary.apps.values() {
+        let stable = inv
+            .latest_stable_version
+            .as_deref()
+            .unwrap_or(if inv.unconstrained { "any" } else { "-" });
+        let latest = inv
+            .latest_version
+            .as_deref()
+            .unwrap_or(if inv.unconstrained { "any" } else { "-" });
+        println!(
+            "{:<42} | {:>3}/{:<3} | {:<18} | {:<18} | {:>5} | {:>5}",
+            inv.package,
+            inv.default_patch_count,
+            inv.patch_count,
+            stable,
+            latest,
+            inv.all_versions.len(),
+            inv.version_codes.len()
+        );
+    }
+}
+
+fn print_mpp_diff_table(diff: &patcher::metadata::MppBundleDiff) {
+    println!("MPP Diff: {} -> {}", diff.old_path, diff.new_path);
+    println!(
+        "  Added: {}, Removed: {}, Updated: {}, Unchanged: {}",
+        diff.added_apps.len(),
+        diff.removed_apps.len(),
+        diff.updated_apps.len(),
+        diff.unchanged_apps.len()
+    );
+    for app in &diff.added_apps {
+        println!(
+            "  + {} (latest: {}, patches: {})",
+            app.package,
+            app.latest_version.as_deref().unwrap_or("any"),
+            app.patch_count
+        );
+    }
+    for pkg in &diff.removed_apps {
+        println!("  - {pkg}");
+    }
+    for upd in &diff.updated_apps {
+        let mut reasons = Vec::new();
+        if !upd.versions_added.is_empty() {
+            reasons.push(format!("+vers[{}]", upd.versions_added.join(",")));
+        }
+        if !upd.versions_removed.is_empty() {
+            reasons.push(format!("-vers[{}]", upd.versions_removed.join(",")));
+        }
+        if upd.patches_changed {
+            reasons.push("patches".to_string());
+        }
+        if upd.code_changed {
+            reasons.push("code".to_string());
+        }
+        if upd.extension_changed {
+            reasons.push("extension".to_string());
+        }
+        println!(
+            "  ~ {} ({} -> {}) [{}]",
+            upd.package,
+            upd.previous_latest_version.as_deref().unwrap_or("-"),
+            upd.new_latest_version.as_deref().unwrap_or("-"),
+            reasons.join(", ")
+        );
+    }
+}
+
+pub struct InspectMppArgs {
+    pub mpp_or_source: String,
+    pub diff: Option<String>,
+    pub package: Option<String>,
+    pub include_experimental: bool,
+    pub cli_jar: Option<String>,
+    pub json: bool,
+}
+
+pub async fn handle_inspect_mpp(config: &Config, args: InspectMppArgs) -> Result<()> {
+    let new_path = resolve_mpp_input_path(config, &args.mpp_or_source)?;
+    let new_patches = patcher::metadata::load_with_cli_jar(
+        config,
+        &new_path,
+        args.include_experimental,
+        args.cli_jar.as_deref(),
+    )
+    .await?;
+    let new_summary = filter_summary_by_package(
+        patcher::metadata::summarize_mpp_bundle(&new_path, &new_patches),
+        args.package.as_deref(),
+    );
+
+    if let Some(old_arg) = args.diff {
+        let old_path = resolve_mpp_input_path(config, &old_arg)?;
+        let old_patches = patcher::metadata::load_with_cli_jar(
+            config,
+            &old_path,
+            args.include_experimental,
+            args.cli_jar.as_deref(),
+        )
+        .await?;
+        let old_summary = filter_summary_by_package(
+            patcher::metadata::summarize_mpp_bundle(&old_path, &old_patches),
+            args.package.as_deref(),
+        );
+        let old_insp = patcher::metadata::inspect_mpp_bundle(&old_path, &old_patches)?;
+        let new_insp = patcher::metadata::inspect_mpp_bundle(&new_path, &new_patches)?;
+        let bundle_diff =
+            patcher::metadata::diff_mpp_bundles(&old_summary, &old_insp, &new_summary, &new_insp);
+        if args.json {
+            println!("{}", serde_json::to_string_pretty(&bundle_diff)?);
+        } else {
+            print_mpp_diff_table(&bundle_diff);
+        }
+        return Ok(());
+    }
+
+    if args.json {
+        println!("{}", serde_json::to_string_pretty(&new_summary)?);
+    } else {
+        print_mpp_summary_table(&new_summary);
+    }
+    Ok(())
+}
+
 pub fn handle_record_build_state(
     config: &Config,
     report: std::path::PathBuf,
@@ -652,5 +822,32 @@ mod tests {
         let p2 = write_report(&dir, "mixed.json", apps2);
         assert!(handle_report_check(&cfg, p2.clone(), Some(30), false).is_ok());
         assert!(handle_report_check(&cfg, p2, Some(20), false).is_err());
+    }
+
+    #[test]
+    fn resolve_mpp_input_path_handles_direct_file_and_source_alias() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut cfg = config::load_config("./config").unwrap();
+        cfg.build.tools_dir = dir.path().to_string_lossy().to_string();
+
+        let direct = dir.path().join("custom.mpp");
+        std::fs::write(&direct, b"zip").unwrap();
+        assert_eq!(
+            resolve_mpp_input_path(&cfg, direct.to_str().unwrap()).unwrap(),
+            direct.to_str().unwrap()
+        );
+
+        let missing_alias = resolve_mpp_input_path(&cfg, "anddea").unwrap_err();
+        assert!(missing_alias.to_string().contains("download-tools"));
+
+        let expected = cfg
+            .resolve_patch_source_alias("anddea")
+            .unwrap()
+            .bundle_path;
+        std::fs::write(&expected, b"zip").unwrap();
+        assert_eq!(resolve_mpp_input_path(&cfg, "anddea").unwrap(), expected);
+
+        let unknown = resolve_mpp_input_path(&cfg, "nonexistent_source_xyz").unwrap_err();
+        assert!(unknown.to_string().contains("not found"));
     }
 }

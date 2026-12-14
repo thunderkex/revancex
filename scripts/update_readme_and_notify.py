@@ -1,6 +1,7 @@
 import os
 import sys
 import re
+import html
 import json
 import hashlib
 import tempfile
@@ -46,8 +47,16 @@ def _replace_block(content, start_marker, end_marker, new_inner):
     )
     replacement = f"{start_marker}\n{new_inner}\n{end_marker}"
     if pattern.search(content):
-        return pattern.sub(replacement, content)
+        return pattern.sub(lambda _: replacement, content)
     return content
+
+
+def _md_cell(s, *, strip_backticks=False):
+    text = re.sub(r"[\r\n]+", " ", str(s)).strip()
+    text = text.replace("|", "&#124;")
+    if strip_backticks:
+        text = text.replace("`", "")
+    return text
 
 
 def _display_app_name(app_id, apps_cfg):
@@ -210,6 +219,7 @@ def main():
         "stock_apps": {},
         "single_modules": {},
         "bundles": {},
+        "standalone_modules": {},
         "custom_bundles": {},
     }
     if os.path.exists(RELEASES_REGISTRY_PATH):
@@ -225,6 +235,8 @@ def main():
         for key, val in loaded.items():
             if key != "root_apps":
                 registry[key] = val
+    if not isinstance(registry.get("standalone_modules"), dict):
+        registry["standalone_modules"] = {}
 
     apps_yaml_path = os.path.join(os.path.dirname(__file__), "..", "config", "apps.yaml")
     if not os.path.exists(apps_yaml_path):
@@ -353,18 +365,29 @@ def main():
                 return "failed"
         return "unknown"
 
+    def _read_module_prop(zf):
+        props = {}
+        if "module.prop" in zf.namelist():
+            with zf.open("module.prop") as f:
+                raw = f.read(65536)
+            prop_text = raw.decode("utf-8", errors="replace")
+            for line in prop_text.splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#") or "=" not in stripped:
+                    continue
+                k, v = stripped.split("=", 1)
+                props[k.strip()] = v.strip()
+        return props
+
     def _inspect_zip_payload(zip_path):
         items = []
         version_code = None
         try:
             with zipfile.ZipFile(zip_path, "r") as zf:
-                if "module.prop" in zf.namelist():
-                    prop_text = zf.read("module.prop").decode("utf-8", errors="replace")
-                    for line in prop_text.splitlines():
-                        if line.startswith("versionCode="):
-                            raw_vc = line.split("=", 1)[1].strip()
-                            if raw_vc.isdigit():
-                                version_code = int(raw_vc)
+                props = _read_module_prop(zf)
+                raw_vc = props.get("versionCode", "")
+                if raw_vc.isdigit():
+                    version_code = int(raw_vc)
                 for n in sorted(zf.namelist()):
                     if n.startswith("apks/") and n.endswith(".apk"):
                         stem = os.path.basename(n)[:-4]
@@ -376,6 +399,68 @@ def main():
         except Exception:
             return None, None
         return items, version_code
+
+    def _inspect_standalone_module_zip(zip_path):
+        props = {}
+        payload = []
+        version_code = None
+        try:
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                names = zf.namelist()
+                props = _read_module_prop(zf)
+                raw_vc = props.get("versionCode", "")
+                if raw_vc.isdigit():
+                    version_code = int(raw_vc)
+                if "apks.list" in names:
+                    with zf.open("apks.list") as f:
+                        raw = f.read(262144)
+                    list_text = raw.decode("utf-8", errors="replace")
+                    for raw_line in list_text.splitlines():
+                        line = raw_line.strip()
+                        if not line or line.startswith("#"):
+                            continue
+                        if ":" in line:
+                            app_name, pkg = line.split(":", 1)
+                        else:
+                            app_name, pkg = line, ""
+                        app_name = app_name.strip()
+                        pkg = pkg.strip()
+                        if not app_name:
+                            continue
+                        payload.append({
+                            "app": app_name,
+                            "package": pkg,
+                            "path": f"apks/{app_name}.apk",
+                        })
+                if not payload:
+                    for n in sorted(names):
+                        if n.startswith("apks/") and n.endswith(".apk"):
+                            app_name = os.path.basename(n)[:-4]
+                            payload.append({
+                                "app": app_name,
+                                "package": "",
+                                "path": n,
+                            })
+        except Exception:
+            return {}, None, None
+        return props, payload, version_code
+
+    def _extract_arch_token(*texts):
+        for text in texts:
+            if not text:
+                continue
+            m = re.search(r"(?<![a-z0-9])(arm64|universal)(?![a-z0-9])", str(text), re.I)
+            if m:
+                return m.group(1).lower()
+        return None
+
+    def _standalone_module_key(module_id, arch):
+        sanitized = re.sub(r"[^a-zA-Z0-9_]+", "_", str(module_id or "")).strip("_").lower()
+        if not sanitized:
+            sanitized = "standalone_module"
+        if arch and not sanitized.endswith(f"_{arch}"):
+            return f"{sanitized}_{arch}"
+        return sanitized
 
     for fname in new_files:
         fpath = os.path.join(output_dir, fname)
@@ -410,10 +495,16 @@ def main():
                 entry["supported_archs"] = archs
             registry["stock_apps"][app_key] = entry
         elif fname.endswith(".zip"):
-            payload, zip_vc = _inspect_zip_payload(fpath)
+            module_prop, standalone_payload, standalone_vc = _inspect_standalone_module_zip(fpath)
             env_vc = os.environ.get("VERSION_CODE", "").strip()
-            resolved_vc = zip_vc or (int(env_vc) if env_vc.isdigit() else None)
+            is_standalone = (
+                tag_name.startswith("mixplorer-")
+                or fname.lower().endswith("-ksu.zip")
+                or module_prop.get("id") == "mixplorer_suite"
+            )
             if "custom" in fname or "custom" in tag_name:
+                payload, zip_vc = _inspect_zip_payload(fpath)
+                resolved_vc = zip_vc or (int(env_vc) if env_vc.isdigit() else None)
                 entry = {
                     "filename": fname,
                     "url": url,
@@ -428,6 +519,8 @@ def main():
                     entry["payload"] = payload
                 registry["custom_bundles"][fname] = entry
             elif "bundle" in fname:
+                payload, zip_vc = _inspect_zip_payload(fpath)
+                resolved_vc = zip_vc or (int(env_vc) if env_vc.isdigit() else None)
                 entry = {
                     "filename": fname,
                     "url": url,
@@ -441,7 +534,45 @@ def main():
                 if payload is not None:
                     entry["payload"] = payload
                 registry["bundles"][fname] = entry
+            elif is_standalone:
+                resolved_vc = standalone_vc or (int(env_vc) if env_vc.isdigit() else None)
+                module_id = module_prop.get("id") or (
+                    "mixplorer_suite"
+                    if (tag_name.startswith("mixplorer-") or "mixplorer" in fname.lower())
+                    else re.sub(r"[^a-zA-Z0-9_]+", "_", fname[:-4]).strip("_").lower()
+                )
+                arch = _extract_arch_token(fname, module_prop.get("name", ""))
+                reg_key = _standalone_module_key(module_id, arch)
+                raw_ver = (module_prop.get("version") or "").strip()
+                if not raw_ver:
+                    for candidate in (fname, tag_name):
+                        vm = re.search(r"v(\d+(?:\.\d+)+)", candidate, re.I)
+                        if vm:
+                            raw_ver = vm.group(1)
+                            break
+                clean_ver = raw_ver.lstrip("vV") if raw_ver else ""
+                mod_name = (module_prop.get("name") or "").strip() or fname[:-4]
+                entry = {
+                    "module_id": module_id,
+                    "name": mod_name,
+                    "version": clean_ver,
+                    "filename": fname,
+                    "url": url,
+                    "tag": tag_name,
+                    "updated_at": now_iso,
+                    "sha256": sha256,
+                    "size_bytes": size_bytes,
+                }
+                if resolved_vc is not None:
+                    entry["version_code"] = resolved_vc
+                if arch:
+                    entry["arch"] = arch
+                if standalone_payload is not None:
+                    entry["payload"] = standalone_payload
+                registry["standalone_modules"][reg_key] = entry
             else:
+                payload, zip_vc = _inspect_zip_payload(fpath)
+                resolved_vc = zip_vc or (int(env_vc) if env_vc.isdigit() else None)
                 app_key = _resolve_app_key(fname, is_module=True)
                 rep = report_apps.get(app_key, {}) if isinstance(report_apps, dict) else {}
                 entry = {
@@ -555,6 +686,59 @@ def main():
     if len(bundle_table) == 2:
         bundle_table.append("| _None yet_ | - | - | - | - |")
 
+    standalone_table = [
+        "| Module | Included Apps & Payload Files | Download Link | Release Tag | Updated At |",
+        "| :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for skey, sdata in sorted((registry.get("standalone_modules") or {}).items()):
+        if not isinstance(sdata, dict):
+            continue
+        raw_name = str(sdata.get("name") or skey)
+        mod_name = _md_cell(html.escape(raw_name))
+        mod_ver = str(sdata.get("version") or "").strip()
+        ver_suffix = (
+            f" v{_md_cell(html.escape(mod_ver))}"
+            if mod_ver and f"v{mod_ver}" not in raw_name
+            else ""
+        )
+        fname_esc = _md_cell(html.escape(str(sdata.get("filename") or skey)))
+        payload_items = sdata.get("payload") or []
+        if payload_items:
+            list_items = []
+            for item in payload_items:
+                if not isinstance(item, dict):
+                    continue
+                app_label = _md_cell(html.escape(str(item.get("app") or "")))
+                pkg_label = _md_cell(html.escape(str(item.get("package") or "")))
+                path_label = _md_cell(
+                    html.escape(
+                        str(item.get("path") or f"apks/{item.get('app', '')}.apk")
+                    )
+                )
+                if pkg_label:
+                    list_items.append(
+                        f"<li><b>{app_label}</b> (<code>{pkg_label}</code>): <code>{path_label}</code></li>"
+                    )
+                else:
+                    list_items.append(
+                        f"<li><b>{app_label}</b>: <code>{path_label}</code></li>"
+                    )
+            included = (
+                f"<details><summary><b>{len(list_items)} Apps / APKs (Click to view)</b></summary>"
+                f"<ul>{''.join(list_items)}</ul></details>"
+            )
+        else:
+            included = "-"
+        dl_link = _md_cell(_format_asset_link(sdata, label="Download Zip"))
+        tag_str = _md_cell(sdata.get("tag") or "", strip_backticks=True)
+        tag_cell = f"`{tag_str}`" if tag_str else "-"
+        updated_str = _md_cell(html.escape(str(sdata.get("updated_at") or "-")))
+        standalone_table.append(
+            f"| **{mod_name}{ver_suffix}**<br><code>{fname_esc}</code> | {included} | {dl_link} | {tag_cell} | {updated_str} |"
+        )
+    if len(standalone_table) == 2:
+        standalone_table.append("| _None yet_ | - | - | - | - |")
+
     custom_table = [
         "| Custom Bundle | Download Link | Release Tag | Updated At |",
         "| :--- | :--- | :--- | :--- |",
@@ -575,6 +759,9 @@ def main():
         "### Bundle Modules (Multi-App)",
         "\n".join(bundle_table),
         "",
+        "### Standalone Modules (KernelSU / Magisk)",
+        "\n".join(standalone_table),
+        "",
         "### Custom Bundle Modules",
         "\n".join(custom_table),
         END_MARKER,
@@ -588,7 +775,7 @@ def main():
 
     if START_MARKER in readme_content and END_MARKER in readme_content:
         pattern = re.compile(f"{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}", re.DOTALL)
-        updated_readme = pattern.sub(replacement_text, readme_content)
+        updated_readme = pattern.sub(lambda _: replacement_text, readme_content)
     else:
         updated_readme = readme_content.rstrip() + "\n\n" + replacement_text + "\n"
 
@@ -610,15 +797,25 @@ def main():
     _atomic_write(README_PATH, updated_readme)
     ulog.ok("README: Updated successfully with persistent releases registry.")
 
-    if new_files:
-        built_list_str = "\n".join([f"• <code>{f}</code>" for f in new_files if not f.endswith(".idsig")])
+    built_assets = [
+        f
+        for f in new_files
+        if os.path.isfile(os.path.join(output_dir, f))
+        and (f.endswith(".apk") or f.endswith(".zip"))
+        and not f.endswith(".idsig")
+        and not f.endswith(".md")
+    ]
+    if built_assets:
+        built_list_str = "\n".join([f"• <code>{html.escape(f)}</code>" for f in built_assets])
+        safe_tag = html.escape(str(tag_name))
+        safe_run = html.escape(str(run_number))
         tg_text = (
             f"🚀 <b>ReVanceX Build Finished!</b>\n\n"
-            f"<b>Tag:</b> <code>{tag_name}</code>\n"
-            f"<b>Run:</b> #{run_number}\n"
+            f"<b>Tag:</b> <code>{safe_tag}</code>\n"
+            f"<b>Run:</b> #{safe_run}\n"
             f"<b>Time:</b> {now_iso}\n\n"
             f"<b>Built Assets:</b>\n{built_list_str}\n\n"
-            f"🔗 <a href='https://github.com/{repo_slug}/releases/tag/{tag_name}'>View GitHub Release</a>"
+            f"🔗 <a href='https://github.com/{html.escape(repo_slug)}/releases/tag/{safe_tag}'>View GitHub Release</a>"
         )
         targets = []
         if telegram_chat_id:

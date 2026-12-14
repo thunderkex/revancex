@@ -24,17 +24,12 @@ pub async fn resolve_all_patch_compatible_versions(
     if !Path::new(&cli_jar).exists() {
         return metadata::CompatibleVersions::Unknown;
     }
-    let patches = match metadata::load(cfg, &mpp_path).await {
+    let patches = match metadata::load_for_app(cfg, app, &mpp_path).await {
         Ok(p) => p,
         Err(_) => return metadata::CompatibleVersions::Unknown,
     };
-    let enabled = app
-        .included_patches
-        .iter()
-        .chain(app.patches.iter())
-        .cloned()
-        .collect::<Vec<_>>();
-    metadata::resolve_compatible_versions(&patches, &app.package, &enabled, &app.excluded_patches)
+    let enabled = app.effective_enabled_patches();
+    metadata::resolve_compatible_versions_for_app(&patches, app, &enabled)
 }
 
 #[cfg(test)]
@@ -42,17 +37,10 @@ pub(crate) async fn resolve_patch_compatible_version(
     cfg: &Config,
     app: &AppConfig,
 ) -> Option<String> {
-    match resolve_all_patch_compatible_versions(cfg, app).await {
-        metadata::CompatibleVersions::Intersection(v) => crate::utils::version::max_version(&v),
-        metadata::CompatibleVersions::Conflict { patch_versions } => {
-            let smallest = patch_versions
-                .iter()
-                .filter(|(_, v)| !v.is_empty())
-                .min_by_key(|(_, v)| v.len())
-                .map(|(_, v)| v.as_slice())
-                .unwrap_or(&[]);
-            crate::utils::version::max_version(smallest)
-        }
+    let compat = resolve_all_patch_compatible_versions(cfg, app).await;
+    match &compat {
+        metadata::CompatibleVersions::Intersection(v) => crate::utils::version::max_version(v),
+        metadata::CompatibleVersions::Conflict { .. } => compat.conflict_fallback(),
         metadata::CompatibleVersions::Unconstrained | metadata::CompatibleVersions::Unknown => None,
     }
 }
@@ -1195,7 +1183,7 @@ async fn resolve_setup_and_check_cache(
     let patch_compat = resolve_all_patch_compatible_versions(cfg, app).await;
     let patch_supported_versions = patch_compat.to_vec();
     let patch_meta = match metadata::resolve_mpp_path(cfg, app) {
-        Some(ref p) => metadata::load(cfg, p).await.ok(),
+        Some(ref p) => metadata::load_for_app(cfg, app, p).await.ok(),
         None => None,
     };
     let (target_ver, candidate_versions, strategy_str) = resolve_app_version_and_strategy(

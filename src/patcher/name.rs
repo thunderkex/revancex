@@ -25,6 +25,10 @@ pub fn normalize(name: &str) -> String {
     out.trim().to_string()
 }
 
+pub fn matches_patch_name(a: &str, b: &str) -> bool {
+    a.eq_ignore_ascii_case(b) || normalize(a) == normalize(b)
+}
+
 pub fn matches(rule: &MatchRule, patch_name: &str) -> bool {
     let norm_name = normalize(patch_name);
     match rule {
@@ -82,8 +86,7 @@ pub fn resolve_app_id<'a>(
 ) -> Option<&'a str> {
     let clean = raw_name_or_stem
         .strip_suffix(".apk")
-        .unwrap_or(raw_name_or_stem)
-        .strip_suffix(".zip")
+        .or_else(|| raw_name_or_stem.strip_suffix(".zip"))
         .unwrap_or(raw_name_or_stem);
 
     let clean = clean
@@ -231,5 +234,19 @@ mod tests {
             Some("youtube")
         );
         assert_eq!(resolve_app_id(&apps, "youtube"), Some("youtube"));
+        assert_eq!(resolve_app_id(&apps, "YouTube.apk"), Some("youtube"));
+        assert_eq!(
+            resolve_app_id(&apps, "YouTube-Music.apk"),
+            Some("youtube_music")
+        );
+        assert_eq!(resolve_app_id(&apps, "youtube.apk"), Some("youtube"));
+    }
+
+    #[test]
+    fn test_matches_patch_name() {
+        assert!(matches_patch_name("GmsCore support", "gmscore-support"));
+        assert!(matches_patch_name("Enable_Premium", "enable premium"));
+        assert!(matches_patch_name("Hide Ads", "HIDE ADS"));
+        assert!(!matches_patch_name("Hide Ads", "Hide Shorts"));
     }
 }

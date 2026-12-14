@@ -90,20 +90,6 @@ pub(crate) struct ReleaseTarget {
 
 type TargetGroupKey = (TargetKind, String, String, Option<String>, String);
 
-fn first_non_empty_branch(app: &AppConfig, source_branch: Option<&str>) -> Option<String> {
-    [
-        app.patches_version.as_deref(),
-        app.patch_branch.as_deref(),
-        source_branch,
-    ]
-    .into_iter()
-    .flatten()
-    .map(str::trim)
-    .find(|s| !s.is_empty())
-    .filter(|s| !s.eq_ignore_ascii_case("latest"))
-    .map(str::to_string)
-}
-
 fn extract_github_repo_from_url(url: &str) -> Option<String> {
     let rest = url.split("github.com/").nth(1)?;
     let mut parts = rest.split('/').filter(|s| !s.is_empty());
@@ -164,26 +150,14 @@ pub(crate) fn collect_release_targets(cfg: &Config) -> Vec<ReleaseTarget> {
         if !app.enabled {
             continue;
         }
-        if !app.patch_source.is_empty() && app.patch_source != "none" {
-            let entry = cfg.patch_sources.get(&app.patch_source);
-            let repo = entry
-                .map(|p| p.repo.clone())
-                .unwrap_or_else(|| app.patch_source.clone());
-            if repo.is_empty() {
-                continue;
-            }
-            let branch = first_non_empty_branch(app, entry.and_then(|p| p.branch.as_deref()));
-            let pattern = entry
-                .map(|p| p.asset_pattern.clone())
-                .filter(|p| !p.trim().is_empty())
-                .unwrap_or_else(|| "*.mpp".to_string());
+        if let Some(resolved) = cfg.resolve_patch_source(app) {
             grouped
                 .entry((
                     TargetKind::Patch,
-                    app.patch_source.clone(),
-                    repo,
-                    branch,
-                    pattern,
+                    resolved.alias,
+                    resolved.repo,
+                    resolved.effective_branch,
+                    resolved.asset_pattern,
                 ))
                 .or_default()
                 .push(app_id.clone());
@@ -473,16 +447,6 @@ enum PatchAppOutcome {
     Skipped,
 }
 
-fn conflict_fallback(patch_versions: &[(String, Vec<String>)]) -> Option<String> {
-    let smallest = patch_versions
-        .iter()
-        .filter(|(_, v)| !v.is_empty())
-        .min_by_key(|(_, v)| v.len())
-        .map(|(_, v)| v.as_slice())
-        .unwrap_or(&[]);
-    crate::utils::version::max_version(smallest)
-}
-
 struct PatchEvalCtx<'a> {
     source_key: &'a str,
     latest_bundle: &'a str,
@@ -520,10 +484,25 @@ fn determine_forced_reason(
     }
     let curr_digest = metadata::compute_app_patch_digest(ctx.inspection, ctx.patches, app);
     let unchanged = ctx.cache.app_patch_digests.get(app_id).is_some_and(|pd| {
-        metadata::extract_extensions_sha256(pd) == Some(ctx.inspection.extensions_sha256.as_str())
+        metadata::extract_extensions_sha256(pd) == metadata::extract_extensions_sha256(&curr_digest)
             && pd == &curr_digest
     });
     (!unchanged).then(|| "patch_bundle_updated".to_string())
+}
+
+fn refine_patch_reason(
+    forced_reason: String,
+    prev_ver: Option<&str>,
+    target_version: Option<&str>,
+) -> String {
+    if forced_reason == "patch_bundle_updated" {
+        if let (Some(prev), Some(target)) = (prev_ver, target_version) {
+            if !crate::utils::version::version_eq(prev, target) {
+                return "patch_version_updated".to_string();
+            }
+        }
+    }
+    forced_reason
 }
 
 fn resolve_compat_outcome(
@@ -535,6 +514,7 @@ fn resolve_compat_outcome(
     compat: CompatibleVersions,
     report: &mut CheckUpdatesReport,
 ) -> PatchAppOutcome {
+    let fallback = compat.conflict_fallback();
     match compat {
         CompatibleVersions::Intersection(vs) if vs.is_empty() => {
             report
@@ -543,14 +523,18 @@ fn resolve_compat_outcome(
             PatchAppOutcome::Skipped
         }
         CompatibleVersions::Intersection(vs) => match forced_reason {
-            Some(reason) => PatchAppOutcome::Ready {
-                reason,
-                target_version: crate::utils::version::max_version(&vs),
-            },
+            Some(reason) => {
+                let target_version = crate::utils::version::max_version(&vs);
+                let reason =
+                    refine_patch_reason(reason, prev_ver.as_deref(), target_version.as_deref());
+                PatchAppOutcome::Ready {
+                    reason,
+                    target_version,
+                }
+            }
             None => PatchAppOutcome::Skipped,
         },
         CompatibleVersions::Conflict { patch_versions } => {
-            let fallback = conflict_fallback(&patch_versions);
             report.unresolved_apps.insert(
                 app_id.to_string(),
                 SkipReason::VersionConflict(patch_versions.clone()),
@@ -562,10 +546,14 @@ fn resolve_compat_outcome(
                 fallback_candidate: fallback.clone(),
             });
             match forced_reason {
-                Some(reason) => PatchAppOutcome::Ready {
-                    reason,
-                    target_version: fallback,
-                },
+                Some(reason) => {
+                    let reason =
+                        refine_patch_reason(reason, prev_ver.as_deref(), fallback.as_deref());
+                    PatchAppOutcome::Ready {
+                        reason,
+                        target_version: fallback,
+                    }
+                }
                 None => PatchAppOutcome::Skipped,
             }
         }
@@ -588,11 +576,7 @@ fn evaluate_patch_app(
     ctx: &PatchEvalCtx<'_>,
     report: &mut CheckUpdatesReport,
 ) -> PatchAppOutcome {
-    let enabled_patches = if !app.included_patches.is_empty() {
-        &app.included_patches
-    } else {
-        &app.patches
-    };
+    let enabled_patches = app.effective_enabled_patches();
     let pkg_in_bundle = ctx.patches.iter().any(|p| {
         p.compatible_packages.is_empty()
             || p.compatible_packages.iter().any(|c| c.name == app.package)
@@ -600,7 +584,7 @@ fn evaluate_patch_app(
     let applicable = metadata::count_applicable_patches(
         ctx.patches,
         &app.package,
-        enabled_patches,
+        &enabled_patches,
         &app.excluded_patches,
     );
     if !pkg_in_bundle || applicable == 0 {
@@ -634,12 +618,7 @@ fn evaluate_patch_app(
         }));
     }
 
-    let compat = metadata::resolve_compatible_versions(
-        ctx.patches,
-        &app.package,
-        enabled_patches,
-        &app.excluded_patches,
-    );
+    let compat = metadata::resolve_compatible_versions_for_app(ctx.patches, app, &enabled_patches);
     resolve_compat_outcome(
         app_id,
         app,
@@ -903,14 +882,22 @@ async fn process_ready_patch_target(
         return;
     };
 
-    let Ok(patches) = metadata::load(cfg, &mpp_path).await.map_err(|e| {
-        for id in &ready.target.apps {
-            state
-                .report
-                .unresolved_apps
-                .insert(id.clone(), SkipReason::MetadataLoadFailed(e.to_string()));
-        }
-    }) else {
+    let any_experimental = ready
+        .target
+        .apps
+        .iter()
+        .any(|id| cfg.apps.get(id).is_some_and(|a| a.include_experimental));
+    let Ok(patches) = metadata::load_with_options(cfg, &mpp_path, any_experimental)
+        .await
+        .map_err(|e| {
+            for id in &ready.target.apps {
+                state
+                    .report
+                    .unresolved_apps
+                    .insert(id.clone(), SkipReason::MetadataLoadFailed(e.to_string()));
+            }
+        })
+    else {
         return;
     };
     let Ok(inspection) = metadata::inspect_mpp_bundle(&mpp_path, &patches).map_err(|e| {
@@ -1205,7 +1192,9 @@ mod tests {
                 compatible_packages: vec![PackageCompat {
                     name: "com.google.android.youtube".into(),
                     versions: vec!["21.13.164".into(), "21.14.100".into()],
+                    ..Default::default()
                 }],
+                ..Default::default()
             },
             PatchMeta {
                 name: "MusicAds".into(),
@@ -1213,7 +1202,9 @@ mod tests {
                 compatible_packages: vec![PackageCompat {
                     name: "com.google.android.apps.youtube.music".into(),
                     versions: vec!["9.15.51".into()],
+                    ..Default::default()
                 }],
+                ..Default::default()
             },
             PatchMeta {
                 name: "ConflictA".into(),
@@ -1221,7 +1212,9 @@ mod tests {
                 compatible_packages: vec![PackageCompat {
                     name: "com.conflict".into(),
                     versions: vec!["1.0.0".into(), "1.1.0".into()],
+                    ..Default::default()
                 }],
+                ..Default::default()
             },
             PatchMeta {
                 name: "ConflictB".into(),
@@ -1229,7 +1222,9 @@ mod tests {
                 compatible_packages: vec![PackageCompat {
                     name: "com.conflict".into(),
                     versions: vec!["2.0.0".into()],
+                    ..Default::default()
                 }],
+                ..Default::default()
             },
             PatchMeta {
                 name: "UnconstrainedPatch".into(),
@@ -1237,7 +1232,9 @@ mod tests {
                 compatible_packages: vec![PackageCompat {
                     name: "com.universal".into(),
                     versions: vec![],
+                    ..Default::default()
                 }],
+                ..Default::default()
             },
         ]
     }
@@ -2917,6 +2914,67 @@ Compatible packages:
         assert!(matches!(
             rep.unresolved_apps.get("adguard"),
             Some(SkipReason::ReleaseFetchFailed(msg)) if msg.contains("304")
+        ));
+    }
+
+    #[test]
+    fn evaluate_patch_app_experimental_and_version_bump_reason() {
+        let dir = tempfile::tempdir().unwrap();
+        let patches = vec![PatchMeta {
+            name: "MusicAds".into(),
+            enabled_by_default: true,
+            compatible_packages: vec![PackageCompat {
+                name: "com.google.android.apps.youtube.music".into(),
+                versions: vec!["9.15.51".into()],
+                experimental_versions: vec!["9.40.51".into()],
+                ..Default::default()
+            }],
+            ..Default::default()
+        }];
+        let (_i1, insp) = inspect_two_mpp_revisions(&dir, &patches);
+        let mut cache = VersionCache::default();
+        cache
+            .app_versions
+            .insert("youtube_music".into(), "9.15.51".into());
+        cache
+            .app_patch_bundles
+            .insert("youtube_music".into(), "org/repo/patches-1.0.0.mpp".into());
+
+        let ctx = PatchEvalCtx {
+            source_key: "anddea@dev",
+            latest_bundle: "org/repo/patches-2.0.0.mpp",
+            release_tag: "v2.0.0",
+            is_multi_app: false,
+            patches: &patches,
+            inspection: &insp,
+            cache: &cache,
+        };
+        let mut report = CheckUpdatesReport::default();
+
+        let stable_app = AppConfig {
+            enabled: true,
+            package: "com.google.android.apps.youtube.music".into(),
+            include_experimental: false,
+            ..Default::default()
+        };
+        assert!(matches!(
+            evaluate_patch_app("youtube_music", &stable_app, &ctx, &mut report),
+            PatchAppOutcome::Ready {
+                ref reason,
+                target_version: Some(ref v),
+            } if reason == "patch_bundle_updated" && v == "9.15.51"
+        ));
+
+        let exp_app = AppConfig {
+            include_experimental: true,
+            ..stable_app
+        };
+        assert!(matches!(
+            evaluate_patch_app("youtube_music", &exp_app, &ctx, &mut report),
+            PatchAppOutcome::Ready {
+                ref reason,
+                target_version: Some(ref v),
+            } if reason == "patch_version_updated" && v == "9.40.51"
         ));
     }
 }

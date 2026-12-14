@@ -91,23 +91,36 @@ pub struct PatchPlan {
     pub critical_disabled: Vec<String>,
 }
 
-fn canonicalize_patch_name(patch: &str, patch_meta: Option<&Arc<Vec<PatchMeta>>>) -> String {
+fn canonicalize_patch_name(
+    patch: &str,
+    package: &str,
+    patch_meta: Option<&Arc<Vec<PatchMeta>>>,
+) -> String {
     let Some(patches) = patch_meta else {
         return patch.to_string();
     };
     patches
         .iter()
         .find(|p| {
-            p.name.eq_ignore_ascii_case(patch)
-                || p.name.replace(' ', "-").eq_ignore_ascii_case(patch)
-                || p.name.replace(['-', '_'], " ").eq_ignore_ascii_case(patch)
+            crate::patcher::name::matches_patch_name(&p.name, patch)
+                && (p.compatible_packages.is_empty()
+                    || p.compatible_packages.iter().any(|c| c.name == package))
+        })
+        .or_else(|| {
+            patches
+                .iter()
+                .find(|p| crate::patcher::name::matches_patch_name(&p.name, patch))
         })
         .map(|p| p.name.clone())
         .unwrap_or_else(|| patch.to_string())
 }
 
 fn push_unique_exclude(plan: &mut PatchPlan, name: &str) {
-    if !plan.excluded.iter().any(|e| e.eq_ignore_ascii_case(name)) {
+    if !plan
+        .excluded
+        .iter()
+        .any(|e| crate::patcher::name::matches_patch_name(e, name))
+    {
         plan.excluded.push(name.to_string());
     }
 }
@@ -187,26 +200,27 @@ fn auto_disable_incompatible(
     plan: &mut PatchPlan,
 ) {
     for patch in patches {
-        let is_excluded = plan.excluded.iter().any(|e| {
-            e.eq_ignore_ascii_case(&patch.name)
-                || crate::patcher::name::normalize(e)
-                    == crate::patcher::name::normalize(&patch.name)
-        });
+        let is_excluded = plan
+            .excluded
+            .iter()
+            .any(|e| crate::patcher::name::matches_patch_name(e, &patch.name));
         if is_excluded {
             continue;
         }
         let is_included = plan
             .included
             .iter()
-            .any(|i| i.eq_ignore_ascii_case(&patch.name));
+            .any(|i| crate::patcher::name::matches_patch_name(i, &patch.name));
         if !is_included && (!plan.included.is_empty() || !patch.enabled_by_default) {
             continue;
         }
         for compat in &patch.compatible_packages {
-            if compat.name != app.package
-                || compat.versions.is_empty()
-                || compat
-                    .versions
+            if compat.name != app.package {
+                continue;
+            }
+            let supported = compat.effective_versions(app.include_experimental);
+            if supported.is_empty()
+                || supported
                     .iter()
                     .any(|v| crate::utils::version::version_eq(v, apk_ver))
             {
@@ -217,21 +231,21 @@ fn auto_disable_incompatible(
                 && !plan
                     .critical_disabled
                     .iter()
-                    .any(|c| c.eq_ignore_ascii_case(&patch.name))
+                    .any(|c| crate::patcher::name::matches_patch_name(c, &patch.name))
             {
                 plan.critical_disabled.push(patch.name.clone());
             }
             plan.auto_disabled.push(DisabledPatch {
                 name: patch.name.clone(),
                 reason: DisableReason::Incompatible {
-                    supported: compat.versions.clone(),
+                    supported,
                     actual: apk_ver.to_string(),
                 },
                 critical,
             });
             push_unique_exclude(plan, &patch.name);
             plan.included
-                .retain(|i| !i.eq_ignore_ascii_case(&patch.name));
+                .retain(|i| !crate::patcher::name::matches_patch_name(i, &patch.name));
         }
     }
 }
@@ -250,8 +264,8 @@ pub fn resolve(
     };
     let mode_rules = if is_root { &rules.root } else { &rules.nonroot };
 
-    for patch in app.included_patches.iter().chain(app.patches.iter()) {
-        let canonical = canonicalize_patch_name(patch, patch_meta);
+    for patch in app.effective_enabled_patches() {
+        let canonical = canonicalize_patch_name(&patch, &app.package, patch_meta);
         let matched_rule = mode_rules
             .exclude
             .iter()

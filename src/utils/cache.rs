@@ -146,20 +146,7 @@ pub fn app_patch_source_key(
     cfg: &crate::config::Config,
     app: &crate::config::AppConfig,
 ) -> Option<String> {
-    if app.patch_source.is_empty() || app.patch_source == "none" {
-        return None;
-    }
-    let source_branch = cfg
-        .patch_sources
-        .get(&app.patch_source)
-        .and_then(|p| p.branch.as_deref());
-    let eff_branch = app
-        .patches_version
-        .as_deref()
-        .filter(|s| !s.trim().is_empty())
-        .or_else(|| app.patch_branch.as_deref().filter(|s| !s.trim().is_empty()))
-        .or(source_branch);
-    Some(patch_source_cache_key(&app.patch_source, eff_branch))
+    cfg.resolve_patch_source(app).map(|s| s.cache_key)
 }
 
 pub fn canonical_patch_bundle_id(repo: &str, tag: &str, asset_name: &str) -> String {

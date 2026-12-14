@@ -499,7 +499,9 @@ async fn resolve_build_ctx<'a>(
     };
     let mpp_path = crate::patcher::metadata::resolve_mpp_path(cfg, app);
     let meta = match mpp_path {
-        Some(ref p) => crate::patcher::metadata::load(cfg, p).await.ok(),
+        Some(ref p) => crate::patcher::metadata::load_for_app(cfg, app, p)
+            .await
+            .ok(),
         None => None,
     };
     let provenance = resolve_patch_provenance(
@@ -578,13 +580,7 @@ fn preflight_patch_checks(ctx: &BuildCtx<'_>) -> Option<(Option<String>, AppBuil
     }
 
     if let Some(ref meta_slice) = ctx.meta {
-        let explicit_enabled: Vec<String> = ctx
-            .app
-            .included_patches
-            .iter()
-            .chain(ctx.app.patches.iter())
-            .cloned()
-            .collect();
+        let explicit_enabled = ctx.app.effective_enabled_patches();
         if !meta_slice.is_empty()
             && crate::patcher::metadata::count_applicable_patches(
                 meta_slice,

@@ -156,31 +156,14 @@ pub fn clean_stale_tools(cfg: &Config) -> Result<()> {
 
     let mut referenced_stems: HashSet<String> = HashSet::new();
     for app in cfg.apps.values() {
-        if app.enabled && !app.patch_source.is_empty() && app.patch_source != "none" {
-            let (repo, source_branch) = cfg
-                .patch_sources
-                .get(&app.patch_source)
-                .map(|p| (p.repo.clone(), p.branch.clone()))
-                .unwrap_or_else(|| (app.patch_source.clone(), None));
-
-            if repo.is_empty() {
-                continue;
-            }
-            let branch = app
-                .patches_version
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .or_else(|| {
-                    app.patch_branch
-                        .as_deref()
-                        .map(str::trim)
-                        .filter(|s| !s.is_empty())
-                })
-                .or(source_branch.as_deref());
-
-            let bundle_path = mpp_bundle_path(&cfg.build.tools_dir, &repo, branch);
-            if let Some(stem) = Path::new(&bundle_path).file_stem().and_then(|s| s.to_str()) {
+        if !app.enabled {
+            continue;
+        }
+        if let Some(resolved) = cfg.resolve_patch_source(app) {
+            if let Some(stem) = Path::new(&resolved.bundle_path)
+                .file_stem()
+                .and_then(|s| s.to_str())
+            {
                 referenced_stems.insert(stem.to_string());
             }
         }
@@ -470,34 +453,14 @@ fn collect_repo_branches(
         None => cfg.apps.values().collect(),
     };
     for app in target_apps {
-        if !app.enabled || app.patch_source.is_empty() || app.patch_source == "none" {
+        if !app.enabled {
             continue;
         }
-        let (repo, source_branch) = cfg
-            .patch_sources
-            .get(&app.patch_source)
-            .map(|p| (p.repo.clone(), p.branch.clone()))
-            .unwrap_or_else(|| (app.patch_source.clone(), None));
-        if repo.is_empty() {
-            continue;
+        if let Some(resolved) = cfg.resolve_patch_source(app) {
+            repo_branches
+                .entry((resolved.repo, resolved.effective_branch))
+                .or_insert(resolved.alias);
         }
-        let branch = app
-            .patches_version
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .or_else(|| {
-                app.patch_branch
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-            })
-            .or(source_branch.as_deref())
-            .filter(|b| !b.eq_ignore_ascii_case("latest"))
-            .map(str::to_string);
-        repo_branches
-            .entry((repo, branch))
-            .or_insert_with(|| app.patch_source.clone());
     }
     repo_branches
 }

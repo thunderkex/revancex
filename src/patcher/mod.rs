@@ -548,7 +548,7 @@ fn backfill_plan_included(
                     && !plan
                         .excluded
                         .iter()
-                        .any(|e| e.eq_ignore_ascii_case(&p.name))
+                        .any(|e| crate::patcher::name::matches_patch_name(e, &p.name))
             })
             .map(|p| p.name.clone())
             .collect();
@@ -572,11 +572,14 @@ pub async fn patch_with_arch(
         tracing::warn!("{id}: generated new keystore at {} (first run)", ks.file);
     }
 
-    let source_entry = cfg.patch_sources.get(&app.patch_source);
-    let repo = source_entry
-        .map(|p| p.repo.clone())
+    let resolved_src = cfg.resolve_patch_source(app);
+    let repo = resolved_src
+        .as_ref()
+        .map(|s| s.repo.clone())
         .unwrap_or_else(|| app.patch_source.clone());
-    let source_branch = source_entry.and_then(|p| p.branch.as_deref());
+    let source_branch = resolved_src
+        .as_ref()
+        .and_then(|s| s.effective_branch.as_deref());
 
     let apk_path_owned = apk_path.to_string();
     let apk_version = tokio::task::spawn_blocking(move || {
@@ -596,7 +599,7 @@ pub async fn patch_with_arch(
         prepare_patch_outputs_and_meta_paths(cfg, id, app, effective_version, is_root, output_dir);
 
     let meta = match metadata::resolve_mpp_path(cfg, app) {
-        Some(ref p) => metadata::load(cfg, p).await.ok(),
+        Some(ref p) => metadata::load_for_app(cfg, app, p).await.ok(),
         None => None,
     };
     if let Some(ref patches) = meta {

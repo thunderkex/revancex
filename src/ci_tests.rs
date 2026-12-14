@@ -584,7 +584,9 @@ fn test_plan_resolve_with_apk_version_auto_disables_incompatible() {
             compatible_packages: vec![PackageCompat {
                 name: "com.test.pkg".to_string(),
                 versions: vec!["1.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
         PatchMeta {
             name: "PatchB".to_string(),
@@ -592,7 +594,9 @@ fn test_plan_resolve_with_apk_version_auto_disables_incompatible() {
             compatible_packages: vec![PackageCompat {
                 name: "com.test.pkg".to_string(),
                 versions: vec!["2.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
     ]);
 
@@ -625,7 +629,9 @@ fn test_resolve_compatible_versions_maximum_coverage() {
             compatible_packages: vec![PackageCompat {
                 name: "com.pkg".to_string(),
                 versions: vec!["1.0.0".to_string(), "2.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
         PatchMeta {
             name: "P2".to_string(),
@@ -633,7 +639,9 @@ fn test_resolve_compatible_versions_maximum_coverage() {
             compatible_packages: vec![PackageCompat {
                 name: "com.pkg".to_string(),
                 versions: vec!["2.0.0".to_string(), "3.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
         PatchMeta {
             name: "P3".to_string(),
@@ -641,7 +649,9 @@ fn test_resolve_compatible_versions_maximum_coverage() {
             compatible_packages: vec![PackageCompat {
                 name: "com.pkg".to_string(),
                 versions: vec!["2.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
         PatchMeta {
             name: "P4".to_string(),
@@ -649,7 +659,9 @@ fn test_resolve_compatible_versions_maximum_coverage() {
             compatible_packages: vec![PackageCompat {
                 name: "com.pkg".to_string(),
                 versions: vec!["4.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
     ];
 
@@ -1079,7 +1091,9 @@ fn test_check_app_version_compatibility_warning() {
         compatible_packages: vec![PackageCompat {
             name: "com.instagram.android".to_string(),
             versions: vec!["420.0.0.1".to_string(), "430.0.0.1".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
 
     let warn = check_app_version_compatibility("instagram", &app, &patches);
@@ -1527,7 +1541,9 @@ fn test_stale_pin_auto_corrects_when_not_strict() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["2.0.0".to_string(), "2.1.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
     let patch_supported = crate::patcher::metadata::CompatibleVersions::Intersection(vec![
         "2.0.0".to_string(),
@@ -1563,7 +1579,9 @@ fn test_stale_pin_honored_when_strict() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["2.0.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
     let patch_supported =
         crate::patcher::metadata::CompatibleVersions::Intersection(vec!["2.0.0".to_string()]);
@@ -1597,7 +1615,9 @@ fn test_pin_policy_force_keeps_pinned_version() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["2.0.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
     let patch_supported =
         crate::patcher::metadata::CompatibleVersions::Intersection(vec!["2.0.0".to_string()]);
@@ -1630,7 +1650,9 @@ fn test_critical_patch_auto_disabled_is_marked_critical() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["1.0.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }]);
 
     let plan = crate::patcher::plan::resolve(
@@ -1678,7 +1700,9 @@ fn test_reproduce_strava_patch_package_mismatch_returns_empty() {
         compatible_packages: vec![PackageCompat {
             name: "com.duolingo".to_string(),
             versions: vec!["488.11".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
 
     // Strava app has enabled patch "Unlock Premium", but the patch only supports "com.duolingo"
@@ -1711,7 +1735,9 @@ fn test_count_applicable_patches_bundle_defaults_and_unconstrained() {
             compatible_packages: vec![PackageCompat {
                 name: "com.strava".to_string(),
                 versions: vec![],
+                ..Default::default()
             }],
+            ..Default::default()
         },
         PatchMeta {
             name: "Other App Patch".to_string(),
@@ -1719,7 +1745,9 @@ fn test_count_applicable_patches_bundle_defaults_and_unconstrained() {
             compatible_packages: vec![PackageCompat {
                 name: "com.example.other".to_string(),
                 versions: vec!["1.0.0".to_string()],
+                ..Default::default()
             }],
+            ..Default::default()
         },
     ];
 
@@ -1774,7 +1802,9 @@ fn test_plan_resolve_all_three_auto_disable_modes() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["1.0.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }]);
 
     // Mode "off": never auto-disable for version mismatch
@@ -1843,7 +1873,9 @@ fn test_excluded_critical_patch_not_marked_auto_disabled() {
         compatible_packages: vec![PackageCompat {
             name: "com.pinterest".to_string(),
             versions: vec!["14.43.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }]);
 
     let plan = crate::patcher::plan::resolve(
@@ -2086,7 +2118,9 @@ fn test_stale_pin_with_empty_compatible_versions_does_not_auto_correct() {
         compatible_packages: vec![PackageCompat {
             name: "com.test.app".to_string(),
             versions: vec!["2.0.0".to_string()],
+            ..Default::default()
         }],
+        ..Default::default()
     }];
     let patch_supported = crate::patcher::metadata::CompatibleVersions::Unconstrained;
 

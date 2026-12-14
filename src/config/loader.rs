@@ -352,9 +352,89 @@ pub struct Config {
     pub paths: AppPaths,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedPatchSource {
+    pub alias: String,
+    pub repo: String,
+    pub effective_branch: Option<String>,
+    pub asset_pattern: String,
+    pub bundle_path: String,
+    pub cache_key: String,
+}
+
 impl Config {
     pub fn resolve_app_id<'a>(&'a self, raw: &str) -> Option<&'a str> {
         crate::patcher::name::resolve_app_id(&self.apps, raw)
+    }
+
+    pub fn resolve_patch_source(&self, app: &AppConfig) -> Option<ResolvedPatchSource> {
+        if app.patch_source.is_empty() || app.patch_source == "none" {
+            return None;
+        }
+        let entry = self.patch_sources.get(&app.patch_source);
+        let repo = entry
+            .map(|p| p.repo.as_str())
+            .unwrap_or(app.patch_source.as_str());
+        if repo.is_empty() {
+            return None;
+        }
+        let effective_branch = app.effective_patch_branch(entry.and_then(|p| p.branch.as_deref()));
+        let asset_pattern = entry
+            .map(|p| p.asset_pattern.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("*.mpp")
+            .to_string();
+        let bundle_path = crate::utils::tools::mpp_bundle_path(
+            &self.build.tools_dir,
+            repo,
+            effective_branch.as_deref(),
+        );
+        let cache_key = crate::utils::cache::patch_source_cache_key(
+            &app.patch_source,
+            effective_branch.as_deref(),
+        );
+        Some(ResolvedPatchSource {
+            alias: app.patch_source.clone(),
+            repo: repo.to_string(),
+            effective_branch,
+            asset_pattern,
+            bundle_path,
+            cache_key,
+        })
+    }
+
+    pub fn resolve_patch_source_alias(&self, alias: &str) -> Option<ResolvedPatchSource> {
+        let entry = self.patch_sources.get(alias)?;
+        if entry.repo.is_empty() {
+            return None;
+        }
+        let effective_branch = entry
+            .branch
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty() && !s.eq_ignore_ascii_case("latest"))
+            .map(str::to_string);
+        let asset_pattern = if entry.asset_pattern.trim().is_empty() {
+            "*.mpp".to_string()
+        } else {
+            entry.asset_pattern.trim().to_string()
+        };
+        let bundle_path = crate::utils::tools::mpp_bundle_path(
+            &self.build.tools_dir,
+            &entry.repo,
+            effective_branch.as_deref(),
+        );
+        let cache_key =
+            crate::utils::cache::patch_source_cache_key(alias, effective_branch.as_deref());
+        Some(ResolvedPatchSource {
+            alias: alias.to_string(),
+            repo: entry.repo.clone(),
+            effective_branch,
+            asset_pattern,
+            bundle_path,
+            cache_key,
+        })
     }
 }
 
@@ -842,5 +922,35 @@ patch_sources:
             !all_mod.apps.contains(&"microg".to_string()),
             "microg (bundle:false) must not be in 'all' bundle"
         );
+    }
+
+    #[test]
+    fn test_resolve_patch_source_and_alias_branch_precedence() {
+        let cfg = load_config("./config").expect("load default config");
+        let anddea = cfg.resolve_patch_source_alias("anddea").expect("anddea");
+        assert_eq!(anddea.repo, "anddea/revanced-patches");
+        assert_eq!(anddea.effective_branch.as_deref(), Some("dev"));
+        assert_eq!(anddea.cache_key, "anddea@dev");
+        assert!(anddea
+            .bundle_path
+            .ends_with("patches_anddea_revanced-patches_dev.mpp"));
+
+        let mut app = AppConfig {
+            patch_source: "anddea".into(),
+            patches_version: Some("v5.0.0".into()),
+            patch_branch: Some("ignored".into()),
+            ..Default::default()
+        };
+        let r1 = cfg.resolve_patch_source(&app).unwrap();
+        assert_eq!(r1.effective_branch.as_deref(), Some("v5.0.0"));
+        assert_eq!(r1.cache_key, "anddea@v5.0.0");
+
+        app.patches_version = Some("latest".into());
+        let r2 = cfg.resolve_patch_source(&app).unwrap();
+        assert_eq!(r2.effective_branch, None);
+        assert_eq!(r2.cache_key, "anddea");
+
+        app.patch_source = "none".into();
+        assert!(cfg.resolve_patch_source(&app).is_none());
     }
 }

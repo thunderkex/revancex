@@ -43,20 +43,9 @@ pub fn build_args_with_branch(
     plan: &PatchPlan,
 ) -> MorpheCliArgs {
     let cli_jar = format!("{tools_dir}/morphe-cli.jar");
-    let effective_branch = app
-        .patches_version
-        .as_deref()
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .or_else(|| {
-            app.patch_branch
-                .as_deref()
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-        })
-        .or_else(|| source_branch.map(str::trim).filter(|s| !s.is_empty()));
+    let effective_branch = app.effective_patch_branch(source_branch);
     let expected_mpp =
-        crate::utils::tools::mpp_bundle_path(tools_dir, repo_or_alias, effective_branch);
+        crate::utils::tools::mpp_bundle_path(tools_dir, repo_or_alias, effective_branch.as_deref());
 
     let patches_arg = if Path::new(&expected_mpp).exists() {
         expected_mpp

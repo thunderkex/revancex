@@ -210,6 +210,8 @@ pub struct AppConfig {
     pub display_name: Option<String>,
     #[serde(default = "default_bundle_priority")]
     pub bundle_priority: u32,
+    #[serde(default)]
+    pub include_experimental: bool,
 }
 
 fn default_bundle_priority() -> u32 {
@@ -294,6 +296,28 @@ impl Arch {
 }
 
 impl AppConfig {
+    pub fn effective_enabled_patches(&self) -> Vec<String> {
+        self.included_patches
+            .iter()
+            .chain(self.patches.iter())
+            .cloned()
+            .collect()
+    }
+
+    pub fn effective_patch_branch(&self, source_branch: Option<&str>) -> Option<String> {
+        [
+            self.patches_version.as_deref(),
+            self.patch_branch.as_deref(),
+            source_branch,
+        ]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|s| !s.is_empty())
+        .filter(|s| !s.eq_ignore_ascii_case("latest"))
+        .map(str::to_string)
+    }
+
     pub fn resolved_mode(&self, cli_mode: Option<&str>) -> AppMode {
         match cli_mode {
             Some(m) if !m.is_empty() => AppMode::parse(m),

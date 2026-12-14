@@ -143,15 +143,33 @@ export function formatRelativeTime(iso) {
 }
 
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function isValidHttpUrl(url) {
-  return typeof url === 'string' && (url.startsWith('https://') || url.startsWith('http://'));
+function sanitizeUrl(url) {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.href;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (!trimmed.startsWith('//') && /^[a-zA-Z0-9._/~-]+$/.test(trimmed)) {
+    return trimmed;
+  }
+  return null;
 }
 
 function buildItemsFromCatalog(data) {
@@ -159,7 +177,8 @@ function buildItemsFromCatalog(data) {
 
   for (const app of data.apps || []) {
     const stock = app.releases?.stock || null;
-    const hasStockUrl = stock ? isValidHttpUrl(stock.download_url) : isValidHttpUrl(app.download_url);
+    const rawStockUrl = stock ? stock.download_url : app.download_url;
+    const safeStockUrl = sanitizeUrl(rawStockUrl);
     if (stock || app.enabled) {
       const src = stock || app;
       items.push({
@@ -180,7 +199,7 @@ function buildItemsFromCatalog(data) {
         supportedArchs: src.supported_archs || app.supported_archs || [],
         optimizationMode: src.optimization_mode || app.optimization_mode || 'full',
         validationStatus: src.validation_status || app.validation_status || 'unknown',
-        downloadUrl: hasStockUrl ? (src.download_url || app.download_url) : null,
+        downloadUrl: safeStockUrl,
         moduleId: null,
         payload: null,
       });
@@ -207,7 +226,7 @@ function buildItemsFromCatalog(data) {
         supportedArchs: mod.supported_archs || app.supported_archs || [],
         optimizationMode: mod.optimization_mode || 'full',
         validationStatus: mod.validation_status || 'unknown',
-        downloadUrl: isValidHttpUrl(mod.download_url) ? mod.download_url : null,
+        downloadUrl: sanitizeUrl(mod.download_url),
         moduleId,
         payload: null,
       });
@@ -236,7 +255,7 @@ function buildItemsFromCatalog(data) {
       supportedArchs: bundle.supported_archs || [],
       optimizationMode: bundle.optimization_mode || 'full',
       validationStatus: bundle.validation_status || 'unknown',
-      downloadUrl: isValidHttpUrl(bundle.download_url) ? bundle.download_url : null,
+      downloadUrl: sanitizeUrl(bundle.download_url),
       moduleId: bundle.module_id,
       payload: bundle.payload || [],
     });
@@ -262,7 +281,7 @@ function renderHealth(data) {
     els.healthPass.textContent = `${Math.round(health.pass_rate * 1000) / 10}%`;
   } else {
     const enabledCount = (data.apps || []).filter((a) => a.enabled).length;
-    els.healthPassLabel.textContent = 'Configured';
+    els.healthPassLabel.textContent = 'Tracked Apps';
     els.healthPass.textContent = `${enabledCount} apps`;
   }
 
@@ -290,11 +309,21 @@ function syncStateToHash() {
 function loadStateFromHash() {
   const raw = window.location.hash.replace(/^#/, '');
   const params = new URLSearchParams(raw);
+  const allowedFormats = new Set(['all', 'apk', 'single_module', 'bundle']);
+  const allowedCats = new Set(Array.from(els.categorySelect.options).map((o) => o.value));
+  const allowedArchs = new Set(Array.from(els.archSelect.options).map((o) => o.value));
+  const allowedSorts = new Set(Array.from(els.sortSelect.options).map((o) => o.value));
+
+  const fmtParam = params.get('fmt') || 'all';
+  const catParam = params.get('cat') || 'all';
+  const archParam = params.get('arch') || 'all_filter';
+  const sortParam = params.get('sort') || 'updated';
+
   state.q = params.get('q') || '';
-  state.format = params.get('fmt') || 'all';
-  state.category = params.get('cat') || 'all';
-  state.arch = params.get('arch') || 'all_filter';
-  state.sort = params.get('sort') || 'updated';
+  state.format = allowedFormats.has(fmtParam) ? fmtParam : 'all';
+  state.category = allowedCats.has(catParam) ? catParam : 'all';
+  state.arch = allowedArchs.has(archParam) ? archParam : 'all_filter';
+  state.sort = allowedSorts.has(sortParam) ? sortParam : 'updated';
 
   els.searchInput.value = state.q;
   els.categorySelect.value = state.category;
@@ -408,10 +437,10 @@ function renderCatalog() {
       const metaParts = [];
       if (item.sourceRepo) {
         const repoOk = /^[\w.-]+\/[\w.-]+$/.test(item.sourceRepo);
-      const srcText = repoOk
-        ? `<a href="https://github.com/${escapeHtml(item.sourceRepo)}" target="_blank" rel="noopener">${escapeHtml(item.sourceRepo)}</a>`
-        : escapeHtml(item.sourceRepo);
-      metaParts.push(`<span class="meta-item">Source: <strong class="mono">${srcText}</strong></span>`);
+        const srcText = repoOk
+          ? `<a href="https://github.com/${escapeHtml(item.sourceRepo)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.sourceRepo)}</a>`
+          : escapeHtml(item.sourceRepo);
+        metaParts.push(`<span class="meta-item">Source: <strong class="mono">${srcText}</strong></span>`);
       }
       if (sizeStr) {
         metaParts.push(`<span class="meta-item">Size: <strong>${escapeHtml(sizeStr)}</strong></span>`);
@@ -444,7 +473,7 @@ function renderCatalog() {
         : '';
 
       const downloadBtn = item.downloadUrl
-        ? `<a class="btn btn-primary" href="${escapeHtml(item.downloadUrl)}" target="_blank" rel="noopener">Download</a>`
+        ? `<a class="btn btn-primary" href="${escapeHtml(item.downloadUrl)}" target="_blank" rel="noopener noreferrer">Download</a>`
         : `<button type="button" class="btn btn-primary" disabled title="No release asset published yet">Unavailable</button>`;
 
       const qrBtn = item.downloadUrl
@@ -462,7 +491,7 @@ function renderCatalog() {
       const isRoot = item.format === 'single_module' || item.format === 'bundle';
 
       return `
-        <article class="card ${isRoot ? 'card-root' : ''}" data-key="${escapeHtml(item.key)}">
+        <article class="card ${isRoot ? 'card-root' : 'card-apk'}" data-key="${escapeHtml(item.key)}">
           <div class="card-head">
             <div class="card-title-wrap">
               <h2 class="card-title">${escapeHtml(item.name)}</h2>
@@ -634,8 +663,9 @@ function bindEvents() {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const active = document.activeElement;
+    const tag = active?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable) return;
     if (!els.qrModal.hidden || !els.guideModal.hidden) return;
     if (!document.getElementById('composer-modal').hidden) return;
     if (!document.getElementById('tracker-modal').hidden) return;

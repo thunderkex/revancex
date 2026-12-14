@@ -32,6 +32,10 @@ body {
   overflow-x: hidden;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .mono {
   font-family: var(--font-mono);
 }
@@ -336,6 +340,22 @@ body {
   text-decoration: underline;
 }
 
+.format-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-variant);
+  border: 1px solid var(--card-border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.format-hint-item strong {
+  color: var(--text);
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -355,7 +375,12 @@ body {
 }
 
 .card-root {
-  background: linear-gradient(180deg, var(--surface-variant) 0%, var(--surface-card) 48px);
+  background: linear-gradient(180deg, var(--surface-variant) 0%, var(--surface-card) 52px);
+  border-top: 3px solid var(--primary);
+}
+
+.card-apk {
+  border-top: 3px solid var(--card-border);
 }
 
 .card-head {
@@ -407,8 +432,8 @@ body {
 
 .badge-format-apk {
   background: var(--accent-soft);
-  color: var(--accent);
-  border-color: transparent;
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 .badge-format-module {
@@ -431,8 +456,8 @@ body {
 
 .badge-warning {
   background: var(--warning-soft);
-  color: var(--warning-text);
-  border-color: transparent;
+  color: var(--text);
+  border-color: var(--warning);
 }
 
 .badge-failed {
@@ -458,6 +483,15 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.meta-item a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.meta-item a:hover {
+  text-decoration: underline;
 }
 
 .payload-drawer {
@@ -537,8 +571,8 @@ body {
 
 .btn-tonal {
   background: var(--accent-soft);
-  color: var(--accent);
-  border-color: transparent;
+  color: var(--text);
+  border-color: var(--accent);
 }
 
 .btn:disabled,
@@ -743,9 +777,6 @@ body {
   .catalog-grid {
     grid-template-columns: 1fr;
   }
-  .filter-title {
-    min-width: 100%;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -813,7 +844,8 @@ body {
 
 .constraint-note {
   background: var(--warning-soft);
-  color: var(--warning-text);
+  color: var(--text);
+  border: 1px solid var(--warning);
   padding: 8px 10px;
   border-radius: var(--radius-sm);
   font-weight: 600;
@@ -846,15 +878,15 @@ body {
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid transparent;
+  color: var(--text);
+  border: 1px solid var(--accent);
   font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
 }
 
 .selected-pill:hover {
-  border-color: var(--accent);
+  background: var(--surface-variant);
 }
 
 .composer-groups {
@@ -1011,8 +1043,8 @@ body {
 
 .cloud-confirm {
   background: var(--warning-soft);
-  color: var(--warning-text);
-  border: 1px solid var(--card-border);
+  color: var(--text);
+  border: 1px solid var(--warning);
   border-radius: var(--radius-sm);
   padding: 12px;
   display: flex;

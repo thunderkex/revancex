@@ -197,6 +197,58 @@
       "version_code": 2026112401
     }
   },
+  "standalone_modules": {
+    "mixplorer_suite_arm64": {
+      "arch": "arm64",
+      "filename": "MiXplorer-Suite-v6.72.0-arm64-KSU.zip",
+      "module_id": "mixplorer_suite",
+      "name": "MiXplorer + Add-ons Suite (arm64)",
+      "payload": [
+        {
+          "app": "MiXplorer",
+          "package": "com.mixplorer",
+          "path": "apks/MiXplorer.apk"
+        },
+        {
+          "app": "MiXArchive",
+          "package": "com.mixplorer.addon.archive",
+          "path": "apks/MiXArchive.apk"
+        },
+        {
+          "app": "MiXCodecs",
+          "package": "com.mixplorer.addon.codecs",
+          "path": "apks/MiXCodecs.apk"
+        },
+        {
+          "app": "MiXEncrypt",
+          "package": "com.mixplorer.addon.encrypt",
+          "path": "apks/MiXEncrypt.apk"
+        },
+        {
+          "app": "MiXImage",
+          "package": "com.mixplorer.addon.image",
+          "path": "apks/MiXImage.apk"
+        },
+        {
+          "app": "MiXPDF",
+          "package": "com.mixplorer.addon.pdf",
+          "path": "apks/MiXPDF.apk"
+        },
+        {
+          "app": "MiXTagger",
+          "package": "com.mixplorer.addon.tagger",
+          "path": "apks/MiXTagger.apk"
+        }
+      ],
+      "sha256": "12dc395966afff797b60069ca8f5e0b6aeafccc58265432737afae7dbc38c193",
+      "size_bytes": 34588381,
+      "tag": "mixplorer-v6.72.0",
+      "updated_at": "2026-12-13T20:30:00Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/mixplorer-v6.72.0/MiXplorer-Suite-v6.72.0-arm64-KSU.zip",
+      "version": "6.72.0",
+      "version_code": 6720000
+    }
+  },
   "stock_apps": {
     "adguard": {
       "filename": "AdGuard-4.14.68.apk",

@@ -104,6 +104,64 @@ jobs:
               --latest=false
           fi
 
+      - name: Cache pip dependencies
+        id: cache_pip
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('scripts/requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install Python script dependencies
+        run: pip install -q --disable-pip-version-check -r scripts/requirements.txt
+
+      - name: Update README tables and send Telegram notification
+        run: python3 scripts/update_readme_and_notify.py
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          RELEASE_TAG: ${{ steps.build.outputs.tag }}
+          VERSION_CODE: ${{ needs.check.outputs.version_code }}
+          OUTPUT_DIR: output
+          TG_CHAT: ${{ secrets.TG_CHAT }}
+          TG_CHANNEL: ${{ secrets.TG_CHANNEL }}
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_TOPIC: ${{ secrets.TG_TOPIC }}
+
+      - name: Commit and push updated README & release registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.build.outputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          TARGET_REF: ${{ github.ref }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md config/releases_registry.json
+          COMMIT_MSG="docs: update MiXplorer KSU module in README for ${TAG} [skip ci]"
+          git diff --staged --quiet || git commit -m "$COMMIT_MSG"
+          # Discard any leftover untracked/unstaged working-tree changes before rebase
+          git checkout -- . 2>/dev/null || :
+          PUSH_OK=false
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$REF_NAME"
+            if ! git rebase -q "origin/${REF_NAME}" >/dev/null 2>&1; then
+              git rebase --abort 2>/dev/null || :
+            fi
+            if git push -q origin "HEAD:${TARGET_REF}"; then
+              PUSH_OK=true
+              echo "✔ pushed registry update (attempt $i/5)"
+              break
+            fi
+            [ "$i" -lt 5 ] && sleep 3
+          done
+          if [ "$PUSH_OK" != "true" ]; then
+            echo "::error title=Push failed::could not push README and releases registry after 5 attempts; re-run the job or push config/releases_registry.json manually"
+            exit 1
+          fi
+
       - name: Write Release Summary
         env:
           TAG: ${{ steps.build.outputs.tag }}

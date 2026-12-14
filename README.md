@@ -77,6 +77,14 @@ Browse apps visually on the [Web Catalogue](https://thunderkex.github.io/revance
 
 
 
+### Standalone Modules (KernelSU / Magisk)
+
+| Module | Included Apps & Payload Files | Download Link | Release Tag | Updated At |
+| :--- | :--- | :--- | :--- | :--- |
+| **MiXplorer + Add-ons Suite (arm64) v6.72.0**<br><code>MiXplorer-Suite-v6.72.0-arm64-KSU.zip</code> | <details><summary><b>7 Apps / APKs (Click to view)</b></summary><ul><li><b>MiXplorer</b> (<code>com.mixplorer</code>): <code>apks/MiXplorer.apk</code></li><li><b>MiXArchive</b> (<code>com.mixplorer.addon.archive</code>): <code>apks/MiXArchive.apk</code></li><li><b>MiXCodecs</b> (<code>com.mixplorer.addon.codecs</code>): <code>apks/MiXCodecs.apk</code></li><li><b>MiXEncrypt</b> (<code>com.mixplorer.addon.encrypt</code>): <code>apks/MiXEncrypt.apk</code></li><li><b>MiXImage</b> (<code>com.mixplorer.addon.image</code>): <code>apks/MiXImage.apk</code></li><li><b>MiXPDF</b> (<code>com.mixplorer.addon.pdf</code>): <code>apks/MiXPDF.apk</code></li><li><b>MiXTagger</b> (<code>com.mixplorer.addon.tagger</code>): <code>apks/MiXTagger.apk</code></li></ul></details> | [Download Zip](https://github.com/thunderkex/revancex/releases/download/mixplorer-v6.72.0/MiXplorer-Suite-v6.72.0-arm64-KSU.zip) | `mixplorer-v6.72.0` | 2026-12-13T20:30:00Z |
+
+
+
 ### Custom Bundle Modules
 
 | Custom Bundle | Download Link | Release Tag | Updated At |
@@ -202,6 +210,7 @@ Fork or push to `extended` to run the automated pipelines:
 - `check-updates.yml` — Runs read-only `revancex check-updates --json --out build/logs/check-updates.json` (`contents: read`) every 23 hours using concurrent GitHub release polling with asset verification and selective `.mpp` metadata inspection (never mutating `config/version_cache.json`), triggering builds for changed apps.
 - `auto-build.yml` / `build-and-release.yml` — Builds APKs and modules, runs smoke tests, publishes GitHub Releases, syncs `config/releases_registry.json` / `README.md` / `docs/apps.json`, and runs `revancex record-build-state` on `auto` builds to commit `config/version_cache.json` state for succeeded apps only.
 - `custom-build.yml` — Handles custom bundle requests from the Web Catalogue or `workflow_dispatch`.
+- `mixplorer-ksu.yml` — Checks Google Drive daily for MiXplorer and official add-on updates, builds and publishes the standalone KernelSU/Magisk suite module, and syncs `README.md` and `config/releases_registry.json`.
 - `update-pages.yml` — Syncs `config/releases_registry.json`, `README.md`, and `docs/apps.json`.
 - `ci.yml` & `release-cli.yml` — Runs `cargo fmt`, `cargo clippy`, tests, and builds Linux/Windows CLI binaries.
 

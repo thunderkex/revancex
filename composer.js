@@ -13,17 +13,33 @@ function detectRepoSlug() {
   const hostMatch = window.location.hostname.match(/^(.+)\.github\.io$/);
   const pathRepo = window.location.pathname.split('/').filter(Boolean)[0];
   if (hostMatch && pathRepo) {
-    return `${hostMatch[1]}/${pathRepo}`;
+    const owner = hostMatch[1];
+    const repo = pathRepo;
+    if (
+      owner !== '.' &&
+      owner !== '..' &&
+      repo !== '.' &&
+      repo !== '..' &&
+      /^[a-zA-Z0-9_.-]+$/.test(owner) &&
+      /^[a-zA-Z0-9_.-]+$/.test(repo)
+    ) {
+      return `${owner}/${repo}`;
+    }
   }
   return 'thunderkex/revancex';
 }
 
+function isValidAppId(id) {
+  return typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(id);
+}
+
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function groupAppsByPrimaryCategory(apps) {
@@ -31,7 +47,7 @@ function groupAppsByPrimaryCategory(apps) {
   const seen = new Set();
 
   for (const app of apps) {
-    if (!app.enabled || seen.has(app.id)) continue;
+    if (!app || !app.enabled || !isValidAppId(app.id) || seen.has(app.id)) continue;
     seen.add(app.id);
     const cats = (app.categories || []).filter((c) => c !== 'all');
     const primary = cats[0] || 'other';
@@ -41,20 +57,44 @@ function groupAppsByPrimaryCategory(apps) {
   return groups;
 }
 
+function extractApiMessage(rawBody) {
+  if (!rawBody || typeof rawBody !== 'string') return '';
+  const trimmed = rawBody.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (parsed && typeof parsed.message === 'string') {
+      const msg = parsed.message.replace(/\s+/g, ' ').trim();
+      return msg.length > 160 ? `${msg.slice(0, 157)}…` : msg;
+    }
+    return '';
+  } catch {
+    // Avoid surfacing raw JSON or HTML error documents
+    if (trimmed.startsWith('{') || trimmed.startsWith('[') || trimmed.startsWith('<')) {
+      return '';
+    }
+    const clean = trimmed.replace(/\s+/g, ' ');
+    return clean.length > 160 ? `${clean.slice(0, 157)}…` : clean;
+  }
+}
+
 function formatDispatchError(status, body, fallbackText) {
+  const apiMsg = extractApiMessage(body);
   if (status === 401) {
-    return 'Token rejected (401 Unauthorized). Check that your PAT is valid and has not expired.';
+    return 'Token rejected (401 Unauthorized). Check that your GitHub PAT is valid and has not expired.';
   }
   if (status === 403) {
     return 'Permission denied or rate-limited (403). Ensure your Fine-Grained PAT grants "Actions: Read and write" on this repository.';
   }
   if (status === 404) {
-    return 'Workflow not found (404). Verify that custom-build.yml exists on branch "extended" and your PAT can access this repo.';
+    return 'Workflow not found (404). Verify that custom-build.yml exists on branch "extended" and your PAT can access this repository.';
   }
   if (status === 422) {
-    return `GitHub rejected the workflow inputs (422). ${body || 'Check selected app IDs and options.'}`;
+    const detail = apiMsg ? ` Details: ${apiMsg}.` : '';
+    return `GitHub rejected the workflow inputs (422). Check the selected app IDs, architecture, mode, and packaging options.${detail}`;
   }
-  return `GitHub API error (${status}): ${body || fallbackText || 'Unknown error'}`;
+  const reason = apiMsg || (fallbackText ? String(fallbackText).trim() : '') || 'Unexpected response';
+  return `GitHub API error (HTTP ${status}): ${reason}. Try again or use "Run on GitHub (no token)".`;
 }
 
 export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
@@ -104,16 +144,17 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
   }
 
   function getAppsList() {
-    return (getCatalog()?.apps || []).filter((a) => a.enabled);
+    return (getCatalog()?.apps || []).filter((a) => a && a.enabled && isValidAppId(a.id));
   }
 
   function syncDispatchButton() {
     const hasToken = tokenInput.value.trim().length > 0;
-    dispatchBtn.disabled = selected.size === 0 || !hasToken;
+    const validSelectedCount = [...selected].filter(isValidAppId).length;
+    dispatchBtn.disabled = validSelectedCount === 0 || !hasToken;
   }
 
   function enforceConstraints() {
-    const apps = [...selected];
+    const apps = [...selected].filter(isValidAppId);
     const onlyMicrog = apps.length > 0 && apps.every((id) => id === 'microg');
     const bundleOpt = packagingSelect.querySelector('option[value="bundle"]');
     const singleOpt = packagingSelect.querySelector('option[value="single_module"]');
@@ -149,7 +190,7 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
 
   function renderSelectedChips() {
     const appsById = new Map(getAppsList().map((a) => [a.id, a]));
-    const ids = [...selected].sort();
+    const ids = [...selected].filter(isValidAppId).sort();
     if (ids.length === 0) {
       selectedChipsEl.innerHTML = '<span class="hint-text">No apps selected yet.</span>';
       return;
@@ -170,7 +211,7 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
 
   function buildLocalCommand() {
     enforceConstraints();
-    const apps = [...selected].sort();
+    const apps = [...selected].filter(isValidAppId).sort();
     const appsArg = apps.join(',');
     const arch = archSelect.value;
     const mode = modeSelect.value;
@@ -186,7 +227,7 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
       return;
     }
 
-    const buildLine = `./revancex build --apps "${appsArg}" --arch ${arch} --mode ${mode} --output ./output`;
+    const buildLine = `./revancex build --apps '${appsArg}' --arch ${arch} --mode ${mode} --output ./output`;
     if (packaging === 'apk') {
       localCmdEl.textContent = buildLine;
       return;
@@ -195,12 +236,13 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
     const moduleApps = apps.filter((id) => id !== 'microg').join(',');
     const webuiFlag = includeWebui ? '--include-webui' : '--no-webui';
     const pkgFlag = packaging === 'single_module' ? '--single' : '--bundle';
-    const modLine = `./revancex module ${pkgFlag} --apps "${moduleApps || appsArg}" ${webuiFlag} --output ./output`;
+    const modLine = `./revancex module ${pkgFlag} --apps '${moduleApps || appsArg}' ${webuiFlag} --output ./output`;
     localCmdEl.textContent = `${buildLine}\n${modLine}`;
   }
 
   function filterAppGroups() {
     const q = (appSearchInput.value || '').trim().toLowerCase();
+    let totalVisible = 0;
     groupsEl.querySelectorAll('.composer-cat').forEach((fieldset) => {
       let visibleCount = 0;
       fieldset.querySelectorAll('label[data-app-pick]').forEach((lbl) => {
@@ -210,7 +252,12 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
         if (match) visibleCount += 1;
       });
       fieldset.hidden = visibleCount === 0;
+      totalVisible += visibleCount;
     });
+    const emptyEl = groupsEl.querySelector('#composer-search-empty');
+    if (emptyEl) {
+      emptyEl.hidden = totalVisible > 0;
+    }
   }
 
   function renderAppGroups() {
@@ -252,7 +299,7 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
       `;
     }
 
-    groupsEl.innerHTML = html;
+    groupsEl.innerHTML = `${html}<p id="composer-search-empty" class="hint-text" hidden>No apps match your search filter.</p>`;
     rendered = true;
     filterAppGroups();
     buildLocalCommand();
@@ -344,11 +391,13 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
     const cb = e.target;
     if (cb.type !== 'checkbox') return;
     const id = cb.value;
+    if (!isValidAppId(id)) return;
     if (cb.checked) {
       selected.add(id);
       const appObj = getAppsList().find((a) => a.id === id);
       const addedDeps = [];
       for (const dep of appObj?.dependencies || []) {
+        if (!isValidAppId(dep)) continue;
         if (!selected.has(dep)) addedDeps.push(dep);
         selected.add(dep);
       }
@@ -401,11 +450,13 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
   tabBtns.forEach((btn, idx) => {
     btn.addEventListener('click', () => activateTab(btn));
     btn.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      let next = null;
+      if (e.key === 'ArrowRight') next = tabBtns[(idx + 1) % tabBtns.length];
+      else if (e.key === 'ArrowLeft') next = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+      else if (e.key === 'Home') next = tabBtns[0];
+      else if (e.key === 'End') next = tabBtns[tabBtns.length - 1];
+      if (!next) return;
       e.preventDefault();
-      const next = e.key === 'ArrowRight'
-        ? tabBtns[(idx + 1) % tabBtns.length]
-        : tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
       activateTab(next);
       next.focus();
     });
@@ -446,12 +497,17 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
       return;
     }
 
-    const apps = [...selected].sort().join(', ');
+    const validApps = [...selected].filter(isValidAppId).sort();
+    if (validApps.length === 0) {
+      syncDispatchButton();
+      return;
+    }
+    const apps = validApps.join(', ');
     const arch = archSelect.value;
     const mode = modeSelect.value;
     const packaging = packagingSelect.value;
     const includeWebui = !webuiCheck.disabled && webuiCheck.checked;
-    confirmSummary.textContent = `Dispatch custom-build.yml on branch "extended" for ${selected.size} app(s) (${apps}) — ${arch}, ${mode}, ${packaging}${includeWebui ? ', with WebUI' : ''}?`;
+    confirmSummary.textContent = `Dispatch custom-build.yml on branch "extended" for ${validApps.length} app(s) (${apps}) — ${arch}, ${mode}, ${packaging}${includeWebui ? ', with WebUI' : ''}?`;
     confirmBox.hidden = false;
     confirmSubmitBtn.focus();
   });
@@ -463,13 +519,14 @@ export function initComposer({ getCatalog, copyText, showToast, openTracker }) {
 
   confirmSubmitBtn.addEventListener('click', async () => {
     const token = tokenInput.value.trim();
-    if (!token || selected.size === 0) {
+    const validApps = [...selected].filter(isValidAppId).sort();
+    if (!token || validApps.length === 0) {
       confirmBox.hidden = true;
       syncDispatchButton();
       return;
     }
 
-    const apps = [...selected].sort().join(',');
+    const apps = validApps.join(',');
     const arch = archSelect.value;
     const mode = modeSelect.value;
     const packaging = packagingSelect.value;

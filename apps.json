@@ -1,9 +1,9 @@
 {
   "schema_version": "2.0.0",
   "build_health": {
-    "release_tag": "auto-v1.2.0-2026.12.13-b213",
+    "release_tag": "auto-v1.2.0-2026.12.15-b215",
     "cli_version": "1.2.0",
-    "built_at": "2026-12-13T09:58:51Z",
+    "built_at": "2026-12-15T16:25:10Z",
     "pass_rate": 1.0,
     "active_sources": [
       "BholeyKaBhakt/android-patches-xtra",
@@ -483,26 +483,26 @@
         "bundle": true
       },
       "version": "18.8.3.1022711984-release-arm64-v8a",
-      "sha256": "bec6c80b1733a8f2b2a18593db130ae4e9b90bfe5e20400f4094e87422ea265a",
-      "size_bytes": 89364082,
+      "sha256": "2ad45472ebd932491b8d2fda6c2176b0c82ac5464964f7db98acc20cfa1f5662",
+      "size_bytes": 89314930,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-      "tag": "auto-v1.2.0-2026.12.11-b211",
-      "release_tag": "auto-v1.2.0-2026.12.11-b211",
-      "updated_at": "2026-12-11T11:57:34Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+      "tag": "auto-v1.2.0-2026.12.15-b215",
+      "release_tag": "auto-v1.2.0-2026.12.15-b215",
+      "updated_at": "2026-12-15T16:25:10Z",
       "releases": {
         "stock": {
           "filename": "Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "tag": "auto-v1.2.0-2026.12.11-b211",
-          "release_tag": "auto-v1.2.0-2026.12.11-b211",
-          "updated_at": "2026-12-11T11:57:34Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+          "tag": "auto-v1.2.0-2026.12.15-b215",
+          "release_tag": "auto-v1.2.0-2026.12.15-b215",
+          "updated_at": "2026-12-15T16:25:10Z",
           "source_repo": "jasonwu1994/Gboard-patches",
           "asset_pattern": "*.mpp",
           "version": "18.8.3.1022711984-release-arm64-v8a",
-          "sha256": "bec6c80b1733a8f2b2a18593db130ae4e9b90bfe5e20400f4094e87422ea265a",
-          "size_bytes": 89364082,
+          "sha256": "2ad45472ebd932491b8d2fda6c2176b0c82ac5464964f7db98acc20cfa1f5662",
+          "size_bytes": 89314930,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -754,27 +754,27 @@
         "single": false,
         "bundle": false
       },
-      "version": "7.6.1",
-      "sha256": "eb92ceef0ce29d448e85bbb05fdf2e92a3a1aa4dbedde00ce809fb85b0349137",
-      "size_bytes": 46258163,
+      "version": "7.6.2",
+      "sha256": "8ef4773ac8238fc2ef4126b0765561e1969eee6d7e1777f1ebc67e59b1bc7046",
+      "size_bytes": 46270451,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/microg.apk",
-      "tag": "auto-v1.2.0-2026.12.11-b211",
-      "release_tag": "auto-v1.2.0-2026.12.11-b211",
-      "updated_at": "2026-12-11T11:57:34Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/microg.apk",
+      "tag": "auto-v1.2.0-2026.12.15-b215",
+      "release_tag": "auto-v1.2.0-2026.12.15-b215",
+      "updated_at": "2026-12-15T16:25:10Z",
       "releases": {
         "stock": {
           "filename": "microg.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/microg.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.11-b211/microg.apk",
-          "tag": "auto-v1.2.0-2026.12.11-b211",
-          "release_tag": "auto-v1.2.0-2026.12.11-b211",
-          "updated_at": "2026-12-11T11:57:34Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/microg.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/microg.apk",
+          "tag": "auto-v1.2.0-2026.12.15-b215",
+          "release_tag": "auto-v1.2.0-2026.12.15-b215",
+          "updated_at": "2026-12-15T16:25:10Z",
           "source_repo": "MorpheApp/MicroG-RE",
           "asset_pattern": "*.apk",
-          "version": "7.6.1",
-          "sha256": "eb92ceef0ce29d448e85bbb05fdf2e92a3a1aa4dbedde00ce809fb85b0349137",
-          "size_bytes": 46258163,
+          "version": "7.6.2",
+          "sha256": "8ef4773ac8238fc2ef4126b0765561e1969eee6d7e1777f1ebc67e59b1bc7046",
+          "size_bytes": 46270451,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1028,25 +1028,25 @@
         "bundle": true
       },
       "version": "5.22.3.0",
-      "sha256": "8a633aa7dcc6115344787b4fa6179c18cf4720d6b8d58f008574c561a5b12d51",
+      "sha256": "45563a68e625e54e434ef03f585f415f4c3bf33f234b3e98fee8d670528172ff",
       "size_bytes": 28776039,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/Proton-VPN-5.22.3.0.apk",
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "release_tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.15-b215",
+      "release_tag": "auto-v1.2.0-2026.12.15-b215",
+      "updated_at": "2026-12-15T16:25:10Z",
       "releases": {
         "stock": {
           "filename": "Proton-VPN-5.22.3.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/Proton-VPN-5.22.3.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/Proton-VPN-5.22.3.0.apk",
-          "tag": "auto-v1.2.0-2026.12.13-b213",
-          "release_tag": "auto-v1.2.0-2026.12.13-b213",
-          "updated_at": "2026-12-13T09:58:51Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Proton-VPN-5.22.3.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Proton-VPN-5.22.3.0.apk",
+          "tag": "auto-v1.2.0-2026.12.15-b215",
+          "release_tag": "auto-v1.2.0-2026.12.15-b215",
+          "updated_at": "2026-12-15T16:25:10Z",
           "source_repo": "hxreborn/morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "5.22.3.0",
-          "sha256": "8a633aa7dcc6115344787b4fa6179c18cf4720d6b8d58f008574c561a5b12d51",
+          "sha256": "45563a68e625e54e434ef03f585f415f4c3bf33f234b3e98fee8d670528172ff",
           "size_bytes": 28776039,
           "supported_archs": [
             "arm64-v8a"
@@ -1766,46 +1766,32 @@
       "source_repo": null,
       "asset_pattern": null,
       "sources": [
-        "SysAdminDoc/HushFeed",
-        "SysAdminDoc/HushThreads",
-        "SysAdminDoc/Hushfacebook",
-        "hxreborn/morphe-patches"
+        "hxreborn/morphe-patches",
+        "jasonwu1994/Gboard-patches"
       ],
-      "sha256": "2f26e21466377f9b7a705239335b427e00de690c84352b02f797f3bc220546d7",
-      "size_bytes": 1397908098,
-      "release_tag": "auto-v1.2.0-2026.12.13-b213",
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
+      "sha256": "1599cf80c290527f6eeb5a03165b6d15242469ce82e3de32b659898c38075ba6",
+      "size_bytes": 151055090,
+      "release_tag": "auto-v1.2.0-2026.12.15-b215",
+      "tag": "auto-v1.2.0-2026.12.15-b215",
+      "updated_at": "2026-12-15T16:25:10Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/revancex-bundle-all.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/revancex-bundle-all.zip",
       "validation_status": "warning",
       "payload": [
         {
-          "app": "facebook",
-          "package": "com.facebook.katana",
-          "version": "589.0.0.103.55",
-          "path": "apks/facebook.apk"
+          "app": "gboard",
+          "package": "com.google.android.inputmethod.latin",
+          "version": "18.8.3.1022711984-release-arm64-v8a",
+          "path": "apks/gboard.apk"
         },
         {
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
           "version": "5.22.3.0",
           "path": "apks/proton_vpn.apk"
-        },
-        {
-          "app": "threads",
-          "package": "com.instagram.barcelona",
-          "version": "458.0.0.54.164",
-          "path": "apks/threads.apk"
-        },
-        {
-          "app": "tiktok",
-          "package": "com.zhiliaoapp.musically",
-          "version": "48.2.1",
-          "path": "apks/tiktok.apk"
         }
       ]
     },
@@ -1983,16 +1969,16 @@
       "sources": [
         "hxreborn/morphe-patches"
       ],
-      "sha256": "451d27e58cf843bfe57524b08fce3e4a37b154e0bc5c9d7106dc592279e71598",
-      "size_bytes": 50309414,
-      "release_tag": "auto-v1.2.0-2026.12.13-b213",
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
+      "sha256": "cc00672e5f37a0a9be097e7c82224c75c02e963db8b436b7c8f26cbc1f7d820c",
+      "size_bytes": 50310487,
+      "release_tag": "auto-v1.2.0-2026.12.15-b215",
+      "tag": "auto-v1.2.0-2026.12.15-b215",
+      "updated_at": "2026-12-15T16:25:10Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/revancex-bundle-tools.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/revancex-bundle-tools.zip",
       "validation_status": "warning",
       "payload": [
         {

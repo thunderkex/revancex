@@ -10,17 +10,44 @@ function detectRepoSlug() {
   const hostMatch = window.location.hostname.match(/^(.+)\.github\.io$/);
   const pathRepo = window.location.pathname.split('/').filter(Boolean)[0];
   if (hostMatch && pathRepo) {
-    return `${hostMatch[1]}/${pathRepo}`;
+    const owner = hostMatch[1];
+    const repo = pathRepo;
+    if (
+      owner !== '.' &&
+      owner !== '..' &&
+      repo !== '.' &&
+      repo !== '..' &&
+      /^[a-zA-Z0-9_.-]+$/.test(owner) &&
+      /^[a-zA-Z0-9_.-]+$/.test(repo)
+    ) {
+      return `${owner}/${repo}`;
+    }
   }
   return 'thunderkex/revancex';
 }
 
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function sanitizeHttpUrl(url) {
+  if (typeof url !== 'string') return null;
+  const trimmed = url.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f]/.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }
 
 function formatBytes(bytes) {
@@ -70,12 +97,13 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
     for (const rel of liveReleases || []) {
       if (!String(rel.tag_name || '').startsWith('custom-')) continue;
       for (const asset of rel.assets || []) {
-        if (!asset.browser_download_url || seenUrls.has(asset.browser_download_url)) continue;
-        seenUrls.add(asset.browser_download_url);
+        const safeUrl = sanitizeHttpUrl(asset.browser_download_url);
+        if (!safeUrl || seenUrls.has(safeUrl)) continue;
+        seenUrls.add(safeUrl);
         items.push({
           name: asset.name,
           tag: rel.tag_name,
-          url: asset.browser_download_url,
+          url: safeUrl,
           sizeBytes: asset.size,
           updatedAt: rel.published_at || rel.created_at,
         });
@@ -83,12 +111,13 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
     }
 
     for (const cb of staticCustoms) {
-      if (!cb.download_url || seenUrls.has(cb.download_url)) continue;
-      seenUrls.add(cb.download_url);
+      const safeUrl = sanitizeHttpUrl(cb.download_url);
+      if (!safeUrl || seenUrls.has(safeUrl)) continue;
+      seenUrls.add(safeUrl);
       items.push({
         name: cb.filename || cb.name,
         tag: cb.release_tag || cb.tag || 'custom',
-        url: cb.download_url,
+        url: safeUrl,
         sizeBytes: cb.size_bytes,
         updatedAt: cb.updated_at,
       });
@@ -107,7 +136,7 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
             <strong class="mono">${escapeHtml(item.name)}</strong>
             <span class="hint-text mono">${escapeHtml(item.tag)} · ${escapeHtml(formatBytes(item.sizeBytes))}${item.updatedAt ? ` · ${escapeHtml(formatRelativeTime(item.updatedAt))}` : ''}</span>
           </div>
-          <a class="btn btn-primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Download</a>
+          <a class="btn btn-primary" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Download</a>
         </div>
       `
       )
@@ -131,6 +160,10 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
               ? 'badge-passed'
               : 'badge-failed';
         const label = conclusion ? `${status} (${conclusion})` : status;
+        const safeLogsUrl = sanitizeHttpUrl(run.html_url);
+        const logsLink = safeLogsUrl
+          ? `<a class="btn" href="${escapeHtml(safeLogsUrl)}" target="_blank" rel="noopener noreferrer">Logs</a>`
+          : '';
         return `
           <div class="tracker-item">
             <div class="tracker-item-main">
@@ -139,7 +172,7 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
             </div>
             <div class="tracker-item-actions">
               <span class="badge ${badgeClass}">${escapeHtml(label)}</span>
-              <a class="btn" href="${escapeHtml(run.html_url)}" target="_blank" rel="noopener">Logs</a>
+              ${logsLink}
             </div>
           </div>
         `;
@@ -149,11 +182,16 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
 
   async function fetchWithFallback(url) {
     const headers = getSessionHeaders();
+    const hadAuth = Boolean(headers.Authorization);
     let res = await fetch(url, { headers });
-    if (res.status === 401 && headers.Authorization) {
+    if (
+      hadAuth &&
+      (res.status === 401 || (res.status === 403 && res.headers.get('X-RateLimit-Remaining') !== '0'))
+    ) {
       res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+      return { res, authState: 'pat_fallback' };
     }
-    return res;
+    return { res, authState: hadAuth ? 'pat' : 'unauth' };
   }
 
   async function fetchLiveData(manual = false, force = false) {
@@ -182,14 +220,16 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
     metaEl.textContent = 'Polling GitHub Actions…';
 
     try {
-      const runsRes = await fetchWithFallback(
+      const { res: runsRes, authState } = await fetchWithFallback(
         `https://api.github.com/repos/${repoSlug}/actions/runs?event=workflow_dispatch&per_page=10`
       );
+      let effectiveAuthState = authState;
 
       if (runsRes.status === 403 || runsRes.status === 429) {
         const retryAfter = parseInt(runsRes.headers.get('Retry-After') || '120', 10);
-        rateLimitedUntil = Date.now() + (Number.isFinite(retryAfter) ? retryAfter : 120) * 1000;
-        metaEl.textContent = `Rate limited (${runsRes.status}); backing off for ${retryAfter}s.`;
+        const waitSec = Number.isFinite(retryAfter) ? retryAfter : 120;
+        rateLimitedUntil = Date.now() + waitSec * 1000;
+        metaEl.textContent = `Rate limited (${runsRes.status}); backing off for ${waitSec}s.`;
         renderRuns(getCached(RUNS_CACHE_KEY, FIFTEEN_MIN_MS));
         renderCustomBundles(getCached(RELEASES_CACHE_KEY, FIFTEEN_MIN_MS));
         return;
@@ -210,9 +250,10 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
         (r) => r.status === 'completed' && r.conclusion === 'success'
       );
       if (!releases || hasCompletedSuccess) {
-        const relRes = await fetchWithFallback(
+        const { res: relRes, authState: relAuthState } = await fetchWithFallback(
           `https://api.github.com/repos/${repoSlug}/releases?per_page=20`
         );
+        if (relAuthState === 'pat_fallback') effectiveAuthState = 'pat_fallback';
         if (relRes.status === 403 || relRes.status === 429) {
           const retryAfter = parseInt(relRes.headers.get('Retry-After') || '120', 10);
           rateLimitedUntil = Date.now() + (Number.isFinite(retryAfter) ? retryAfter : 120) * 1000;
@@ -222,8 +263,12 @@ export function initTracker({ getCatalog, formatRelativeTime }) {
         }
       }
       renderCustomBundles(releases);
-      const hasAuth = Boolean(getSessionHeaders().Authorization);
-      metaEl.textContent = `Last checked ${new Date().toLocaleTimeString()} · ${hasAuth ? 'Session PAT active' : 'Unauthenticated'} · Auto-refresh every 60s while open`;
+      const authLabel = effectiveAuthState === 'pat'
+        ? 'Session PAT active'
+        : effectiveAuthState === 'pat_fallback'
+          ? 'PAT rejected (unauthenticated fallback)'
+          : 'Unauthenticated';
+      metaEl.textContent = `Last checked ${new Date().toLocaleTimeString()} · ${authLabel} · Auto-refresh every 60s while open`;
     } catch (err) {
       metaEl.textContent = `Live check paused (${err.message}); showing cached/static data.`;
       renderRuns(getCached(RUNS_CACHE_KEY, FIFTEEN_MIN_MS));

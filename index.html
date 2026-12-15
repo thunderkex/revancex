@@ -62,7 +62,7 @@
             <span class="health-value" id="health-built">Loading…</span>
           </div>
           <div class="health-pill">
-            <span class="health-label" id="health-pass-label">Catalogue</span>
+            <span class="health-label" id="health-pass-label">Tracked Apps</span>
             <span class="health-value" id="health-pass">Loading…</span>
           </div>
           <div class="health-pill">
@@ -140,9 +140,14 @@
         </div>
 
         <div class="results-meta">
-          <p id="results-count" class="results-count">Loading catalogue…</p>
+          <p id="results-count" class="results-count" aria-live="polite">Loading catalogue…</p>
           <button type="button" id="reset-filters-btn" class="btn-link" hidden>Reset filters</button>
         </div>
+      </div>
+
+      <div class="format-hints" aria-label="Install mode overview">
+        <span class="format-hint-item"><strong>Non-Root + MicroG (Standalone APK):</strong> installs alongside stock app; uses MicroG / GmsCore for Google sign-in.</span>
+        <span class="format-hint-item"><strong>Root (Single Module / Bundle):</strong> mounts over stock app via Magisk, KernelSU, or APatch.</span>
       </div>
     </section>
 
@@ -155,12 +160,13 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ReVanceX Catalogue · Unofficial community patch orchestrator (GPL-3.0)</span>
+      <span>ReVanceX Catalogue · Unofficial community patch orchestrator</span>
       <div class="footer-links">
         <a href="apps.json">apps.json</a>
         <a href="apps.schema.json">Schema</a>
-        <a href="https://github.com/thunderkex/revancex#readme" target="_blank" rel="noopener">Docs</a>
-        <a href="https://github.com/thunderkex/revancex" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/thunderkex/revancex/blob/extended/README.md" target="_blank" rel="noopener noreferrer">README.md</a>
+        <a href="https://github.com/thunderkex/revancex/blob/extended/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a>
+        <a href="https://github.com/thunderkex/revancex" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
@@ -170,16 +176,16 @@
     <div class="modal-panel guide-panel" tabindex="-1">
       <div class="modal-header">
         <h2 id="guide-modal-title">Which Artifact Should I Install?</h2>
-        <button type="button" id="guide-close-btn" class="icon-close" aria-label="Close install guide">&times;</button>
+        <button type="button" id="guide-close-btn" class="icon-close" aria-label="Close install guide"><span aria-hidden="true">&times;</span></button>
       </div>
       <div class="guide-grid">
         <div class="guide-block">
-          <h3>Non-Root (Standalone APK)</h3>
-          <p>Download any <strong>Standalone APK</strong> and install it directly on Android. Google apps (YouTube, YouTube Music, Google Photos) also require <strong>MicroG</strong> installed for account sign-in.</p>
+          <h3>Non-Root + MicroG (Standalone APK)</h3>
+          <p>Download any <strong>Standalone APK</strong> to install alongside the stock app on Android. Google apps (YouTube, YouTube Music, Google Photos) require <strong>MicroG / GmsCore</strong> for Google account sign-in.</p>
         </div>
         <div class="guide-block">
-          <h3>Rooted (Magisk / KernelSU / APatch)</h3>
-          <p>Download a <strong>Single Root Module</strong> or <strong>Multi-App Bundle</strong> <code class="mono">.zip</code>, flash it in your root manager, and reboot. Use <strong>Copy OTA URL</strong> to paste the update feed URL into KernelSU/Magisk.</p>
+          <h3>Root (Magisk / KernelSU / APatch)</h3>
+          <p>Download a <strong>Single Root Module</strong> or <strong>Multi-App Bundle</strong> <code class="mono">.zip</code> to mount over the stock app via Magisk, KernelSU, or APatch. Flash in your root manager and reboot, or use <strong>Copy OTA URL</strong> for module updates.</p>
         </div>
         <div class="guide-block">
           <h3>Build Your Own Selection</h3>
@@ -187,7 +193,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <a class="btn btn-tonal" href="https://github.com/thunderkex/revancex#readme" target="_blank" rel="noopener">Read Full README</a>
+        <a class="btn btn-tonal" href="https://github.com/thunderkex/revancex/blob/extended/README.md" target="_blank" rel="noopener noreferrer">Read Full README</a>
         <button type="button" id="guide-done-btn" class="btn btn-primary">Got it</button>
       </div>
     </div>
@@ -198,7 +204,7 @@
     <div class="modal-panel" tabindex="-1">
       <div class="modal-header">
         <h2 id="qr-modal-title">Download QR Code</h2>
-        <button type="button" id="qr-close-btn" class="icon-close" aria-label="Close QR modal">&times;</button>
+        <button type="button" id="qr-close-btn" class="icon-close" aria-label="Close QR modal"><span aria-hidden="true">&times;</span></button>
       </div>
       <div class="modal-body">
         <p id="qr-modal-subtitle" class="modal-sub"></p>
@@ -220,9 +226,9 @@
       <div class="modal-header">
         <div>
           <h2 id="composer-title">Custom Build Composer</h2>
-          <p class="hint-text" id="composer-selected-summary">0 apps selected</p>
+          <p class="hint-text" id="composer-selected-summary" aria-live="polite">0 apps selected</p>
         </div>
-        <button type="button" id="composer-close-btn" class="icon-close" aria-label="Close composer">&times;</button>
+        <button type="button" id="composer-close-btn" class="icon-close" aria-label="Close composer"><span aria-hidden="true">&times;</span></button>
       </div>
 
       <div class="composer-options">
@@ -307,7 +313,7 @@
         <details class="pat-guide">
           <summary>How to create a scoped GitHub token (3 steps)</summary>
           <ol class="pat-steps">
-            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-Grained Tokens</a>.</li>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub Fine-Grained Tokens</a>.</li>
             <li>Under <strong>Repository access</strong>, select <em>Only select repositories</em> and choose this repository.</li>
             <li>Under <strong>Repository permissions</strong>, set <strong>Actions</strong> to <em>Read and write</em>, generate, and paste above.</li>
           </ol>
@@ -323,7 +329,7 @@
 
         <div id="composer-cloud-status" class="cloud-status" hidden aria-live="polite"></div>
         <div class="modal-footer cloud-actions">
-          <a id="composer-fallback-link" class="btn btn-tonal" href="https://github.com/thunderkex/revancex/actions/workflows/custom-build.yml" target="_blank" rel="noopener">Run on GitHub (no token)</a>
+          <a id="composer-fallback-link" class="btn btn-tonal" href="https://github.com/thunderkex/revancex/actions/workflows/custom-build.yml" target="_blank" rel="noopener noreferrer">Run on GitHub (no token)</a>
           <button type="button" id="composer-dispatch-btn" class="btn btn-primary" disabled>Dispatch Custom Build</button>
         </div>
       </div>
@@ -336,11 +342,11 @@
       <div class="modal-header">
         <div>
           <h2 id="tracker-title">Custom Build Tracker</h2>
-          <p id="tracker-poll-meta" class="hint-text">Opens on demand. Zero API calls while closed.</p>
+          <p id="tracker-poll-meta" class="hint-text" aria-live="polite">Opens on demand. Zero API calls while closed.</p>
         </div>
         <div class="header-actions">
           <button type="button" id="tracker-refresh-btn" class="btn btn-tonal">Refresh</button>
-          <button type="button" id="tracker-close-btn" class="icon-close" aria-label="Close tracker">&times;</button>
+          <button type="button" id="tracker-close-btn" class="icon-close" aria-label="Close tracker"><span aria-hidden="true">&times;</span></button>
         </div>
       </div>
 

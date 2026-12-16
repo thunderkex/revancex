@@ -228,13 +228,13 @@
           "path": "apks/MiXTagger.apk"
         }
       ],
-      "sha256": "a396db042c7ec50db7d2275d92490712f0083cd762475770112055e7f0a07518",
-      "size_bytes": 34588468,
-      "tag": "mixplorer-v6.72.0-r1",
-      "updated_at": "2026-12-14T23:41:32Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/mixplorer-v6.72.0-r1/MiXplorer-Suite-v6.72.0-arm64-KSU.zip",
+      "sha256": "62d3857465571c5572e7998ccbe20cd64f19b94b541a90f87c1ea674b4fdb0ab",
+      "size_bytes": 34587647,
+      "tag": "mixplorer-v6.72.0-r2",
+      "updated_at": "2026-12-16T01:40:48Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/mixplorer-v6.72.0-r2/MiXplorer-Suite-v6.72.0-arm64-KSU.zip",
       "version": "6.72.0",
-      "version_code": 6720001
+      "version_code": 6720002
     }
   },
   "stock_apps": {

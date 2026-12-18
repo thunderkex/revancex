@@ -131,7 +131,7 @@ jobs:
 
       - name: Cache & install ARM64 cross-compiler
         if: matrix.cross
-        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
+        uses: awalsh128/cache-apt-pkgs-action@9b0ebd2696a96af6cadc7d8863f1facc97353a82 # v2.0.4
         with:
           packages: gcc-aarch64-linux-gnu
           version: 1.0
@@ -241,7 +241,7 @@ jobs:
           done
 
       - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ needs.check_release.outputs.tag }}
           name: "ReVanceX CLI ${{ needs.check_release.outputs.tag }}"

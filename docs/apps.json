@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0.0",
   "build_health": {
-    "release_tag": "auto-v1.2.0-2026.12.20-b220",
+    "release_tag": "auto-v1.2.0-2026.12.22-b222",
     "cli_version": "1.2.0",
-    "built_at": "2026-12-20T01:37:25Z",
-    "pass_rate": 1.0,
+    "built_at": "2026-12-22T03:42:51Z",
+    "pass_rate": 0.8,
     "active_sources": [
       "BholeyKaBhakt/android-patches-xtra",
       "Fripe070/PixivPatches",
@@ -483,25 +483,25 @@
         "bundle": true
       },
       "version": "18.8.3.1022711984-release-arm64-v8a",
-      "sha256": "2ad45472ebd932491b8d2fda6c2176b0c82ac5464964f7db98acc20cfa1f5662",
+      "sha256": "93c3166a6cfcd7c4da69d486054f2dd567e2c631c65bd1f897eb5d42b3667e19",
       "size_bytes": 89314930,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-      "tag": "auto-v1.2.0-2026.12.15-b215",
-      "release_tag": "auto-v1.2.0-2026.12.15-b215",
-      "updated_at": "2026-12-15T16:25:10Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "releases": {
         "stock": {
           "filename": "Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.15-b215/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
-          "tag": "auto-v1.2.0-2026.12.15-b215",
-          "release_tag": "auto-v1.2.0-2026.12.15-b215",
-          "updated_at": "2026-12-15T16:25:10Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Gboard-18.8.3.1022711984-release-arm64-v8a.apk",
+          "tag": "auto-v1.2.0-2026.12.22-b222",
+          "release_tag": "auto-v1.2.0-2026.12.22-b222",
+          "updated_at": "2026-12-22T03:44:04Z",
           "source_repo": "jasonwu1994/Gboard-patches",
           "asset_pattern": "*.mpp",
           "version": "18.8.3.1022711984-release-arm64-v8a",
-          "sha256": "2ad45472ebd932491b8d2fda6c2176b0c82ac5464964f7db98acc20cfa1f5662",
+          "sha256": "93c3166a6cfcd7c4da69d486054f2dd567e2c631c65bd1f897eb5d42b3667e19",
           "size_bytes": 89314930,
           "supported_archs": [
             "arm64-v8a"
@@ -591,7 +591,7 @@
       "version": "14.5.0",
       "sha256": "4d9fdfb514adbe39dc22f5d25fe1531e4c756f28b670eefa06cf9c9fc45f161b",
       "size_bytes": 200432530,
-      "validation_status": "warning",
+      "validation_status": "failed",
       "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.11.25-b194/Hungry-Shark-Evolution-14.5.0.apk",
       "tag": "auto-v1.2.0-2026.11.25-b194",
       "release_tag": "auto-v1.2.0-2026.11.25-b194",
@@ -613,7 +613,7 @@
             "arm64-v8a"
           ],
           "optimization_mode": "full",
-          "validation_status": "warning"
+          "validation_status": "failed"
         },
         "module": null
       }
@@ -811,7 +811,7 @@
       "version": "4.0.04.1127.03",
       "sha256": "06f0e6eaae30203ce3bdad9ce75054c6ba49113a81a380ab8db0b49f92f085b4",
       "size_bytes": 86121284,
-      "validation_status": "warning",
+      "validation_status": "failed",
       "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.02-b202/Moviebox-4.0.04.1127.03.apk",
       "tag": "auto-v1.2.0-2026.12.02-b202",
       "release_tag": "auto-v1.2.0-2026.12.02-b202",
@@ -834,7 +834,7 @@
             "armeabi-v7a"
           ],
           "optimization_mode": "full",
-          "validation_status": "warning"
+          "validation_status": "failed"
         },
         "module": null
       }
@@ -1028,25 +1028,25 @@
         "bundle": true
       },
       "version": "5.22.3.0",
-      "sha256": "ece06eb974d2118ed06dcc51459acc618e45b014656996d973a23addecdf5602",
+      "sha256": "c596ef48c48cb753bcf0c5126e9a558600102b9ede56ac9b31c18288a757569d",
       "size_bytes": 28833583,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.18-b218/Proton-VPN-5.22.3.0.apk",
-      "tag": "auto-v1.2.0-2026.12.18-b218",
-      "release_tag": "auto-v1.2.0-2026.12.18-b218",
-      "updated_at": "2026-12-18T01:57:37Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "releases": {
         "stock": {
           "filename": "Proton-VPN-5.22.3.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.18-b218/Proton-VPN-5.22.3.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.18-b218/Proton-VPN-5.22.3.0.apk",
-          "tag": "auto-v1.2.0-2026.12.18-b218",
-          "release_tag": "auto-v1.2.0-2026.12.18-b218",
-          "updated_at": "2026-12-18T01:57:37Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Proton-VPN-5.22.3.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Proton-VPN-5.22.3.0.apk",
+          "tag": "auto-v1.2.0-2026.12.22-b222",
+          "release_tag": "auto-v1.2.0-2026.12.22-b222",
+          "updated_at": "2026-12-22T03:44:04Z",
           "source_repo": "hxreborn/morphe-patches",
           "asset_pattern": "*.mpp",
           "version": "5.22.3.0",
-          "sha256": "ece06eb974d2118ed06dcc51459acc618e45b014656996d973a23addecdf5602",
+          "sha256": "c596ef48c48cb753bcf0c5126e9a558600102b9ede56ac9b31c18288a757569d",
           "size_bytes": 28833583,
           "supported_archs": [
             "arm64-v8a"
@@ -1245,25 +1245,25 @@
         "bundle": true
       },
       "version": "1.17.0",
-      "sha256": "05afce057a243564f917c40759fae01f5fbb30166e281fed724222234250b036",
+      "sha256": "c523341f7d2181f2c8696caf834a1070e2d3b3fef5ec282dbeab3b7adcff8186",
       "size_bytes": 132119971,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Stellarium-1.17.0.apk",
-      "tag": "auto-v1.2.0-2026.12.20-b220",
-      "release_tag": "auto-v1.2.0-2026.12.20-b220",
-      "updated_at": "2026-12-20T01:38:58Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Stellarium-1.17.0.apk",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "releases": {
         "stock": {
           "filename": "Stellarium-1.17.0.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Stellarium-1.17.0.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Stellarium-1.17.0.apk",
-          "tag": "auto-v1.2.0-2026.12.20-b220",
-          "release_tag": "auto-v1.2.0-2026.12.20-b220",
-          "updated_at": "2026-12-20T01:38:58Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Stellarium-1.17.0.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Stellarium-1.17.0.apk",
+          "tag": "auto-v1.2.0-2026.12.22-b222",
+          "release_tag": "auto-v1.2.0-2026.12.22-b222",
+          "updated_at": "2026-12-22T03:44:04Z",
           "source_repo": "BholeyKaBhakt/android-patches-xtra",
           "asset_pattern": "*.mpp",
           "version": "1.17.0",
-          "sha256": "05afce057a243564f917c40759fae01f5fbb30166e281fed724222234250b036",
+          "sha256": "c523341f7d2181f2c8696caf834a1070e2d3b3fef5ec282dbeab3b7adcff8186",
           "size_bytes": 132119971,
           "supported_archs": [
             "arm64-v8a"
@@ -1351,26 +1351,26 @@
         "bundle": true
       },
       "version": "490.15",
-      "sha256": "e313eb8abd174ec47c04b019385bdab6ac489e5c0f7612fec6449900798ffd0d",
-      "size_bytes": 128848375,
+      "sha256": "315395c3fb0f7117eeb3d20c51d5d970df7fefea97d754702e2f892197a2040d",
+      "size_bytes": 129421815,
       "validation_status": "warning",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Strava-490.15.apk",
-      "tag": "auto-v1.2.0-2026.12.20-b220",
-      "release_tag": "auto-v1.2.0-2026.12.20-b220",
-      "updated_at": "2026-12-20T01:38:58Z",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Strava-490.15.apk",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "releases": {
         "stock": {
           "filename": "Strava-490.15.apk",
-          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Strava-490.15.apk",
-          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Strava-490.15.apk",
-          "tag": "auto-v1.2.0-2026.12.20-b220",
-          "release_tag": "auto-v1.2.0-2026.12.20-b220",
-          "updated_at": "2026-12-20T01:38:58Z",
+          "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Strava-490.15.apk",
+          "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Strava-490.15.apk",
+          "tag": "auto-v1.2.0-2026.12.22-b222",
+          "release_tag": "auto-v1.2.0-2026.12.22-b222",
+          "updated_at": "2026-12-22T03:44:04Z",
           "source_repo": "madushas/morphe-patches-custom",
           "asset_pattern": "*.mpp",
           "version": "490.15",
-          "sha256": "e313eb8abd174ec47c04b019385bdab6ac489e5c0f7612fec6449900798ffd0d",
-          "size_bytes": 128848375,
+          "sha256": "315395c3fb0f7117eeb3d20c51d5d970df7fefea97d754702e2f892197a2040d",
+          "size_bytes": 129421815,
           "supported_archs": [
             "arm64-v8a"
           ],
@@ -1767,40 +1767,40 @@
       "asset_pattern": null,
       "sources": [
         "BholeyKaBhakt/android-patches-xtra",
-        "bearinmindcat/morphe-patches",
-        "byehi98/okish-morphe-patches",
-        "madushas/morphe-patches-custom",
-        "rushiranpise/morphe-patches"
+        "hxreborn/morphe-patches",
+        "jasonwu1994/Gboard-patches",
+        "legendsciber/morphe-patches",
+        "madushas/morphe-patches-custom"
       ],
-      "sha256": "bbc8767139aeafc2a65520eef1a8b0cfb88ec0ecea00db172720d16f5dc1dd8a",
-      "size_bytes": 1146645811,
-      "release_tag": "auto-v1.2.0-2026.12.20-b220",
-      "tag": "auto-v1.2.0-2026.12.20-b220",
-      "updated_at": "2026-12-20T01:38:58Z",
+      "sha256": "1041a7231393bad3abcd8f2390a195976d58e9705325042759ab2ab2aeba800d",
+      "size_bytes": 914499964,
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/revancex-bundle-all.zip",
-      "validation_status": "warning",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/revancex-bundle-all.zip",
+      "validation_status": "failed",
       "payload": [
         {
-          "app": "camscanner",
-          "package": "com.intsig.camscanner",
-          "version": "7.24.5.2608200000",
-          "path": "apks/camscanner.apk"
+          "app": "gboard",
+          "package": "com.google.android.inputmethod.latin",
+          "version": "18.8.3.1022711984-release-arm64-v8a",
+          "path": "apks/gboard.apk"
         },
         {
-          "app": "google_maps",
-          "package": "com.google.android.apps.maps",
-          "version": "26.44.06.1006895251",
-          "path": "apks/google_maps.apk"
+          "app": "hungry_shark_evolution",
+          "package": "com.fgol.HungrySharkEvolution",
+          "version": "14.5.0",
+          "path": "apks/hungry_shark_evolution.apk"
         },
         {
-          "app": "pvz_free",
-          "package": "com.ea.game.pvzfree_row",
-          "version": "3.19.0",
-          "path": "apks/pvz_free.apk"
+          "app": "proton_vpn",
+          "package": "ch.protonvpn.android",
+          "version": "5.22.3.0",
+          "path": "apks/proton_vpn.apk"
         },
         {
           "app": "stellarium",
@@ -1975,27 +1975,20 @@
       "source_repo": null,
       "asset_pattern": null,
       "sources": [
-        "hxreborn/morphe-patches",
-        "rushiranpise/morphe-patches"
+        "hxreborn/morphe-patches"
       ],
-      "sha256": "7fe00b267aab33e6e51558cce276f8922478efbd9b680fd9fdec9ad57c9e96ea",
-      "size_bytes": 136422634,
-      "release_tag": "auto-v1.2.0-2026.12.18-b218",
-      "tag": "auto-v1.2.0-2026.12.18-b218",
-      "updated_at": "2026-12-18T01:57:37Z",
+      "sha256": "ecc0fda401988561aed9cc3025f8f5acefe22a25dafea9cde9d1a806308a4e36",
+      "size_bytes": 50369189,
+      "release_tag": "auto-v1.2.0-2026.12.22-b222",
+      "tag": "auto-v1.2.0-2026.12.22-b222",
+      "updated_at": "2026-12-22T03:44:04Z",
       "supported_archs": [
         "arm64-v8a"
       ],
       "optimization_mode": "full",
-      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.18-b218/revancex-bundle-tools.zip",
+      "download_url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/revancex-bundle-tools.zip",
       "validation_status": "warning",
       "payload": [
-        {
-          "app": "adguard",
-          "package": "com.adguard.android",
-          "version": "4.14.68",
-          "path": "apks/adguard.apk"
-        },
         {
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",

@@ -1,20 +1,26 @@
 {
   "build_health": {
     "active_sources": [],
-    "built_at": "2026-12-22T03:44:04Z",
+    "built_at": "2026-12-23T03:10:04Z",
     "cli_version": "1.2.0",
-    "pass_rate": 0.8,
-    "release_tag": "auto-v1.2.0-2026.12.22-b222"
+    "pass_rate": 0.8333,
+    "release_tag": "auto-v1.2.0-2026.12.23-b223"
   },
   "bundles": {
     "revancex-bundle-all.zip": {
       "filename": "revancex-bundle-all.zip",
       "payload": [
         {
-          "app": "gboard",
-          "package": "com.google.android.inputmethod.latin",
-          "path": "apks/gboard.apk",
-          "version": "18.8.3.1022711984-release-arm64-v8a"
+          "app": "facebook",
+          "package": "com.facebook.katana",
+          "path": "apks/facebook.apk",
+          "version": "591.1.0.61.56"
+        },
+        {
+          "app": "google_maps",
+          "package": "com.google.android.apps.maps",
+          "path": "apks/google_maps.apk",
+          "version": "26.44.06.1006895251"
         },
         {
           "app": "hungry_shark_evolution",
@@ -26,27 +32,27 @@
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
           "path": "apks/proton_vpn.apk",
-          "version": "5.22.3.0"
-        },
-        {
-          "app": "stellarium",
-          "package": "com.noctuasoftware.stellarium_free",
-          "path": "apks/stellarium.apk",
-          "version": "1.17.0"
+          "version": "5.22.38.0"
         },
         {
           "app": "strava",
           "package": "com.strava",
           "path": "apks/strava.apk",
-          "version": "490.15"
+          "version": "494.14"
+        },
+        {
+          "app": "tiktok",
+          "package": "com.zhiliaoapp.musically",
+          "path": "apks/tiktok.apk",
+          "version": "48.3.3"
         }
       ],
-      "sha256": "1041a7231393bad3abcd8f2390a195976d58e9705325042759ab2ab2aeba800d",
-      "size_bytes": 914499964,
-      "tag": "auto-v1.2.0-2026.12.22-b222",
-      "updated_at": "2026-12-22T03:44:04Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/revancex-bundle-all.zip",
-      "version_code": 2026122201
+      "sha256": "19da80c73f5c69125a702fd7e026dcc4d344eaa6b5f7b9a690583013f4e09076",
+      "size_bytes": 1614214794,
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/revancex-bundle-all.zip",
+      "version_code": 2026122301
     },
     "revancex-bundle-core.zip": {
       "filename": "revancex-bundle-core.zip",
@@ -118,27 +124,21 @@
           "app": "facebook",
           "package": "com.facebook.katana",
           "path": "apks/facebook.apk",
-          "version": "589.0.0.103.55"
-        },
-        {
-          "app": "threads",
-          "package": "com.instagram.barcelona",
-          "path": "apks/threads.apk",
-          "version": "458.0.0.54.164"
+          "version": "591.1.0.61.56"
         },
         {
           "app": "tiktok",
           "package": "com.zhiliaoapp.musically",
           "path": "apks/tiktok.apk",
-          "version": "48.2.1"
+          "version": "48.3.3"
         }
       ],
-      "sha256": "468510f1c235c714ff8d680fa158d30847f03ae85eaa89c82e488804fb15dc76",
-      "size_bytes": 1347617218,
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/revancex-bundle-social.zip",
-      "version_code": 2026121301
+      "sha256": "8c36bbf4f0cb8b7a27d4b945582ad43e8f074e66cfc386c3b201f36fb6fca491",
+      "size_bytes": 769262519,
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/revancex-bundle-social.zip",
+      "version_code": 2026122301
     },
     "revancex-bundle-tools.zip": {
       "filename": "revancex-bundle-tools.zip",
@@ -147,15 +147,15 @@
           "app": "proton_vpn",
           "package": "ch.protonvpn.android",
           "path": "apks/proton_vpn.apk",
-          "version": "5.22.3.0"
+          "version": "5.22.38.0"
         }
       ],
-      "sha256": "ecc0fda401988561aed9cc3025f8f5acefe22a25dafea9cde9d1a806308a4e36",
-      "size_bytes": 50369189,
-      "tag": "auto-v1.2.0-2026.12.22-b222",
-      "updated_at": "2026-12-22T03:44:04Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/revancex-bundle-tools.zip",
-      "version_code": 2026122201
+      "sha256": "4929890718b7749745dad84b4894f5e6974668fafcf9db42eb290588c1d6fd0e",
+      "size_bytes": 50538810,
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/revancex-bundle-tools.zip",
+      "version_code": 2026122301
     }
   },
   "custom_bundles": {},
@@ -321,18 +321,18 @@
       "version": "6.98.4"
     },
     "facebook": {
-      "filename": "Facebook-589.0.0.103.55.apk",
+      "filename": "Facebook-591.1.0.61.56.apk",
       "optimization_mode": "full",
-      "sha256": "5603ea8b623d76b63133f317f88b2c0b248bee27d7f0a8717fb367def9d7fc14",
-      "size_bytes": 156535130,
+      "sha256": "3e4b8ce2c6e145e36af6303c3a1d0e44ef5f5479c8c6ed4f53984084f9a6c170",
+      "size_bytes": 160396176,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/Facebook-589.0.0.103.55.apk",
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/Facebook-591.1.0.61.56.apk",
       "validation_status": "warning",
-      "version": "589.0.0.103.55"
+      "version": "591.1.0.61.56"
     },
     "flightradar24": {
       "filename": "Flightradar24-11.16.1.apk",
@@ -365,14 +365,14 @@
     "google_maps": {
       "filename": "Google-Maps-26.44.06.1006895251.apk",
       "optimization_mode": "full",
-      "sha256": "194f5288c1d2612ddb70bc5307372b58da637fc87b87d0ca990a8086574d9528",
-      "size_bytes": 140910948,
+      "sha256": "1e9ede5228e89bac237b91e0a4276a35b413e4819aa6ce3b34ee62d4953db352",
+      "size_bytes": 140927332,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.20-b220",
-      "updated_at": "2026-12-20T01:38:58Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.20-b220/Google-Maps-26.44.06.1006895251.apk",
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/Google-Maps-26.44.06.1006895251.apk",
       "validation_status": "warning",
       "version": "26.44.06.1006895251"
     },
@@ -490,18 +490,18 @@
       "version": "6.196.0"
     },
     "proton_vpn": {
-      "filename": "Proton-VPN-5.22.3.0.apk",
+      "filename": "Proton-VPN-5.22.38.0.apk",
       "optimization_mode": "full",
-      "sha256": "c596ef48c48cb753bcf0c5126e9a558600102b9ede56ac9b31c18288a757569d",
-      "size_bytes": 28833583,
+      "sha256": "a99eecbd506cae6060ba6e1a42c78471e33e518b99cafc12195adac104eae3db",
+      "size_bytes": 28929428,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.22-b222",
-      "updated_at": "2026-12-22T03:44:04Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Proton-VPN-5.22.3.0.apk",
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/Proton-VPN-5.22.38.0.apk",
       "validation_status": "warning",
-      "version": "5.22.3.0"
+      "version": "5.22.38.0"
     },
     "pvz_free": {
       "filename": "Plants-vs-Zombies-3.19.0.apk",
@@ -574,18 +574,18 @@
       "version": "1.0.12-7"
     },
     "strava": {
-      "filename": "Strava-490.15.apk",
+      "filename": "Strava-494.14.apk",
       "optimization_mode": "full",
-      "sha256": "315395c3fb0f7117eeb3d20c51d5d970df7fefea97d754702e2f892197a2040d",
-      "size_bytes": 129421815,
+      "sha256": "0f70224a5f67f6637fe8b1101f261211875a4a435b9f4b73c066bac9e5219b5d",
+      "size_bytes": 138672049,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.22-b222",
-      "updated_at": "2026-12-22T03:44:04Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.22-b222/Strava-490.15.apk",
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/Strava-494.14.apk",
       "validation_status": "warning",
-      "version": "490.15"
+      "version": "494.14"
     },
     "threads": {
       "filename": "Threads-458.0.0.54.164.apk",
@@ -602,18 +602,18 @@
       "version": "458.0.0.54.164"
     },
     "tiktok": {
-      "filename": "TikTok-48.2.1.apk",
+      "filename": "TikTok-48.3.3.apk",
       "optimization_mode": "full",
-      "sha256": "7d7de32c1a2a6c370086c871c6531b68ccb4aafffc9308ff7e9f1f7b28246d95",
-      "size_bytes": 404533126,
+      "sha256": "6adc5e0cf1251f621e2fef766c1d562e9175ee1e5e8ffe69819d1e023123c54f",
+      "size_bytes": 272720820,
       "supported_archs": [
         "arm64-v8a"
       ],
-      "tag": "auto-v1.2.0-2026.12.13-b213",
-      "updated_at": "2026-12-13T09:58:51Z",
-      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.13-b213/TikTok-48.2.1.apk",
+      "tag": "auto-v1.2.0-2026.12.23-b223",
+      "updated_at": "2026-12-23T03:10:04Z",
+      "url": "https://github.com/thunderkex/revancex/releases/download/auto-v1.2.0-2026.12.23-b223/TikTok-48.3.3.apk",
       "validation_status": "warning",
-      "version": "48.2.1"
+      "version": "48.3.3"
     },
     "wps_office": {
       "filename": "WPS-Office-18.24.apk",
